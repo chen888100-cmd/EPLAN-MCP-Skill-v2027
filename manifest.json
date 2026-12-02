@@ -2,6 +2,21 @@
   "bundle": "EPLAN-MCP-Skill-v2027.1.0",
   "files": [
     {
+      "path": ".gitignore",
+      "bytes": 268,
+      "sha256": "ff52e4cbd077ea119998600da66accfc9d30563d1b9b81d4a989b4c009b00b00"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1276,
+      "sha256": "4976158114a658366c46e454424502690badf2ebd9d045ccf594e316009d215d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6116,
+      "sha256": "13314e25b42578df92393739beb0502389ede69b80b33e388071958e21c0e38b"
+    },
+    {
       "path": "configs/antigravity_mcp_config.json",
       "bytes": 436,
       "sha256": "8ef5798711cb78b13e74f1453e99a2a2720f0186be8cc1d8b6d31f8d43a4b3e7"
@@ -32,6 +47,26 @@
       "sha256": "52fb88e9d27ba946f195fb1c6f31e617751bd02f55d19e1c02ab55936efd131b"
     },
     {
+      "path": "mcp/eplan-mcp/CLAUDE.md",
+      "bytes": 772,
+      "sha256": "5a599e9f148ebbf0a8786c4508c3954daf95d0d74b88223d890dbf37aad23ec6"
+    },
+    {
+      "path": "mcp/eplan-mcp/LICENSE",
+      "bytes": 1075,
+      "sha256": "751999a977cd42807cc1178a46154344f186bc48c97ded588b049452d77e0911"
+    },
+    {
+      "path": "mcp/eplan-mcp/README.md",
+      "bytes": 20995,
+      "sha256": "d90a43a361ccc66e0d717d7a5a8d17408f3efc92952dccb06b405721af7d8f46"
+    },
+    {
+      "path": "mcp/eplan-mcp/README.zh-CN.md",
+      "bytes": 16693,
+      "sha256": "9fd1e570839a76aea946572ff80397f62e0104e67e0d1f0fe1c9402bb944b1a8"
+    },
+    {
       "path": "mcp/eplan-mcp/assets/claude-cli-configured.png",
       "bytes": 24826,
       "sha256": "53fe03377efce74567fb9dcc3beda4dc9d91ba424e7cdf39d2000f4a9622279d"
@@ -45,11 +80,6 @@
       "path": "mcp/eplan-mcp/assets/remoting-allow-local-access.png",
       "bytes": 31905,
       "sha256": "d6b726f90dee42a345dee04871f4f80b3300d5599d4ec70cef3802386875fb94"
-    },
-    {
-      "path": "mcp/eplan-mcp/CLAUDE.md",
-      "bytes": 772,
-      "sha256": "5a599e9f148ebbf0a8786c4508c3954daf95d0d74b88223d890dbf37aad23ec6"
     },
     {
       "path": "mcp/eplan-mcp/docs/images/library-tools.svg",
@@ -72,24 +102,34 @@
       "sha256": "fa81cf17e0117b30430a04f4633e58a177ff353924062f51dce84065eec66859"
     },
     {
+      "path": "mcp/eplan-mcp/dotnet/Directory.Build.props",
+      "bytes": 2499,
+      "sha256": "80d271e156d40984c111549e26f48fd926495b8aa79268a9358b560f93c16d40"
+    },
+    {
+      "path": "mcp/eplan-mcp/dotnet/Directory.Packages.props",
+      "bytes": 747,
+      "sha256": "b9bdb912b78893fc32b0034da9b596afaecea411f15444d73469f2836be5357d"
+    },
+    {
+      "path": "mcp/eplan-mcp/dotnet/EplanMcp.NoEplan.slnf",
+      "bytes": 289,
+      "sha256": "a39f3043ed44cba5828742806d3a142f83d71644ef08d3d797fae5e0e407c59e"
+    },
+    {
+      "path": "mcp/eplan-mcp/dotnet/EplanMcp.sln",
+      "bytes": 12021,
+      "sha256": "3d4b5b3d89a3780f8f1347a49102b2e8df7a79e2218d0ff7ddef2bcd0d303e4b"
+    },
+    {
+      "path": "mcp/eplan-mcp/dotnet/SCRIPTING.md",
+      "bytes": 17419,
+      "sha256": "82664721114e19eca48e4a85e3f31cdc62b6c93dc5f03477c68f124fc90c69c5"
+    },
+    {
       "path": "mcp/eplan-mcp/dotnet/artifacts/host/Bootstrap/bootstrap.cs.template",
       "bytes": 11284,
       "sha256": "d66d046eace1098d370b8860e38def01883dcb0d63155fe8a7965da946642ca6"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/artifacts/host/eplanmcp-flavor.txt",
-      "bytes": 6,
-      "sha256": "a657ba018be0ac052e9f470332c58b45c804a9c35a6f57eff6e75023a650c67b"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/artifacts/host/eplanmcp-manifest.txt",
-      "bytes": 409,
-      "sha256": "b1b8df56ee2c9b6cd81201425d57fbc3e06d6c7e13eedb38adb13dbec7ef60fc"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/artifacts/host/eplanmcp-version.txt",
-      "bytes": 7,
-      "sha256": "c3e6947edad6581d229209ce319ce4498a03f3ed0846b74bb647247a749c1e46"
     },
     {
       "path": "mcp/eplan-mcp/dotnet/artifacts/host/EplanMcp.Contracts.dll",
@@ -132,14 +172,24 @@
       "sha256": "93bd92cbd815add6ca7bfd22df8ad74d702be0de8ba9172d9a9ad22704ee50e8"
     },
     {
+      "path": "mcp/eplan-mcp/dotnet/artifacts/host/eplanmcp-flavor.txt",
+      "bytes": 6,
+      "sha256": "a657ba018be0ac052e9f470332c58b45c804a9c35a6f57eff6e75023a650c67b"
+    },
+    {
+      "path": "mcp/eplan-mcp/dotnet/artifacts/host/eplanmcp-manifest.txt",
+      "bytes": 409,
+      "sha256": "b1b8df56ee2c9b6cd81201425d57fbc3e06d6c7e13eedb38adb13dbec7ef60fc"
+    },
+    {
+      "path": "mcp/eplan-mcp/dotnet/artifacts/host/eplanmcp-version.txt",
+      "bytes": 7,
+      "sha256": "c3e6947edad6581d229209ce319ce4498a03f3ed0846b74bb647247a749c1e46"
+    },
+    {
       "path": "mcp/eplan-mcp/dotnet/artifacts/offline/Bootstrap/bootstrap.cs.template",
       "bytes": 11284,
       "sha256": "d66d046eace1098d370b8860e38def01883dcb0d63155fe8a7965da946642ca6"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/artifacts/offline/eplanmcp-flavor.txt",
-      "bytes": 6,
-      "sha256": "a657ba018be0ac052e9f470332c58b45c804a9c35a6f57eff6e75023a650c67b"
     },
     {
       "path": "mcp/eplan-mcp/dotnet/artifacts/offline/EplanMcp.Contracts.dll",
@@ -197,24 +247,9 @@
       "sha256": "0a7fb1d94e0e7f46798b138caa67e5d5fb8fb98fd31b5294c917def057ab3d80"
     },
     {
-      "path": "mcp/eplan-mcp/dotnet/Directory.Build.props",
-      "bytes": 2499,
-      "sha256": "80d271e156d40984c111549e26f48fd926495b8aa79268a9358b560f93c16d40"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/Directory.Packages.props",
-      "bytes": 747,
-      "sha256": "b9bdb912b78893fc32b0034da9b596afaecea411f15444d73469f2836be5357d"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/EplanMcp.NoEplan.slnf",
-      "bytes": 289,
-      "sha256": "a39f3043ed44cba5828742806d3a142f83d71644ef08d3d797fae5e0e407c59e"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/EplanMcp.sln",
-      "bytes": 12021,
-      "sha256": "3d4b5b3d89a3780f8f1347a49102b2e8df7a79e2218d0ff7ddef2bcd0d303e4b"
+      "path": "mcp/eplan-mcp/dotnet/artifacts/offline/eplanmcp-flavor.txt",
+      "bytes": 6,
+      "sha256": "a657ba018be0ac052e9f470332c58b45c804a9c35a6f57eff6e75023a650c67b"
     },
     {
       "path": "mcp/eplan-mcp/dotnet/global.json",
@@ -225,11 +260,6 @@
       "path": "mcp/eplan-mcp/dotnet/pack/pack-release.ps1",
       "bytes": 6684,
       "sha256": "cdbf21bf4ec37a8d2ee2a98e8d66dd12c6ed48fbffa5fcb962fc395c9539cf76"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/SCRIPTING.md",
-      "bytes": 17419,
-      "sha256": "82664721114e19eca48e4a85e3f31cdc62b6c93dc5f03477c68f124fc90c69c5"
     },
     {
       "path": "mcp/eplan-mcp/dotnet/scripts/_template.cs",
@@ -632,6 +662,11 @@
       "sha256": "713ca6df83313950abbdc27c250af789eac1abe69a74578ec08f39407f99e8a6"
     },
     {
+      "path": "mcp/eplan-mcp/dotnet/tests/live/README.md",
+      "bytes": 1450,
+      "sha256": "eab06953f072dfbbc39d1c4d2b64dbeaef3baf88fd4e68b19b0112ee7093a51f"
+    },
+    {
       "path": "mcp/eplan-mcp/dotnet/tests/live/hang.cs",
       "bytes": 177,
       "sha256": "81a67c39841bfa4b10317b73bd8e0ed18bd86b28ed87980016e4976b62e6c985"
@@ -645,11 +680,6 @@
       "path": "mcp/eplan-mcp/dotnet/tests/live/lock_check.cs",
       "bytes": 757,
       "sha256": "8209dd4e22307bcbfcb99fa91457bd6b63d667a0172b6a23232df0d23d39328a"
-    },
-    {
-      "path": "mcp/eplan-mcp/dotnet/tests/live/README.md",
-      "bytes": 1450,
-      "sha256": "eab06953f072dfbbc39d1c4d2b64dbeaef3baf88fd4e68b19b0112ee7093a51f"
     },
     {
       "path": "mcp/eplan-mcp/dotnet/tests/live/references.cs",
@@ -672,11 +702,6 @@
       "sha256": "155c7c6b36c199176a82ca2549a2be0189e2ce0a44067308402d354cca386a04"
     },
     {
-      "path": "mcp/eplan-mcp/LICENSE",
-      "bytes": 1075,
-      "sha256": "751999a977cd42807cc1178a46154344f186bc48c97ded588b049452d77e0911"
-    },
-    {
       "path": "mcp/eplan-mcp/llm.md",
       "bytes": 39798,
       "sha256": "bf18214807e57d448cf4335b2e25a3913eadd4423957eeba94c148f2943d166a"
@@ -687,6 +712,11 @@
       "sha256": "31c5cd7ecab0c48a8b056ec4337a9cbc2aa3987e3f63102d1bf1768bd1177bd9"
     },
     {
+      "path": "mcp/eplan-mcp/python/TOKEN_COST.md",
+      "bytes": 20361,
+      "sha256": "9a34d53b3c9f5866d44ed98afbb142ad526e15d929d09f2a7420f6b8327251dc"
+    },
+    {
       "path": "mcp/eplan-mcp/python/extensions/symbol_search.py",
       "bytes": 3328,
       "sha256": "cbd2d7e4f82e73eb8860e8f9cf468c2f3f6a69fc2a36c3d87bf783576cdfff58"
@@ -695,6 +725,11 @@
       "path": "mcp/eplan-mcp/python/install.py",
       "bytes": 1416,
       "sha256": "ba0581443d1bef03c40760ae0b471275dbe04be610af97326ccb214d56a440e2"
+    },
+    {
+      "path": "mcp/eplan-mcp/python/mcp_server/README.md",
+      "bytes": 23800,
+      "sha256": "ab4c7daf3630fd4361a521ba8828ef8e5b36b76c9315292f7443aa6347af5229"
     },
     {
       "path": "mcp/eplan-mcp/python/mcp_server/api/__init__.py",
@@ -1137,11 +1172,6 @@
       "sha256": "878d72489b0db74f3e4c79f74a6c6b63abad51b34f0ad79502c472014a89005a"
     },
     {
-      "path": "mcp/eplan-mcp/python/mcp_server/README.md",
-      "bytes": 23800,
-      "sha256": "ab4c7daf3630fd4361a521ba8828ef8e5b36b76c9315292f7443aa6347af5229"
-    },
-    {
       "path": "mcp/eplan-mcp/python/mcp_server/requirements.txt",
       "bytes": 373,
       "sha256": "70848e64e6cd9726d71ede930a678e8218f2664a31e7437cbc56e0891be05af3"
@@ -1152,14 +1182,14 @@
       "sha256": "369f1b6a8f9fd86ed22e9895dbce4101b8a63c92b1bea09bef36fed0445ae51f"
     },
     {
-      "path": "mcp/eplan-mcp/python/mcp_server/scripts/mcp_test.cs",
-      "bytes": 305,
-      "sha256": "d1f2b3f89f3248c9d9b4b66101af1379a889a18db669a134e33730f5b9d93c07"
-    },
-    {
       "path": "mcp/eplan-mcp/python/mcp_server/scripts/UiDrive.ps1",
       "bytes": 50445,
       "sha256": "06981752e1f8c549e826ff3d6a92b53a132906fa4fafae7f510617f92dc6fc77"
+    },
+    {
+      "path": "mcp/eplan-mcp/python/mcp_server/scripts/mcp_test.cs",
+      "bytes": 305,
+      "sha256": "d1f2b3f89f3248c9d9b4b66101af1379a889a18db669a134e33730f5b9d93c07"
     },
     {
       "path": "mcp/eplan-mcp/python/mcp_server/server.py",
@@ -1557,11 +1587,6 @@
       "sha256": "543e67ee4d92f230617537c7c0aaf22747b35f66456580cb1b23a98cdb9e253b"
     },
     {
-      "path": "mcp/eplan-mcp/python/TOKEN_COST.md",
-      "bytes": 20361,
-      "sha256": "9a34d53b3c9f5866d44ed98afbb142ad526e15d929d09f2a7420f6b8327251dc"
-    },
-    {
       "path": "mcp/eplan-mcp/python/tools.json",
       "bytes": 99492,
       "sha256": "a47fc8a57de4624e119da1ac6a1e159e0e97dfca9ae5d5c26d616102c1056c02"
@@ -1627,34 +1652,29 @@
       "sha256": "048eba66a651de1e49214527c3a0ce2d97cc7289bb72cfd6f9f9c5f356ee5ee9"
     },
     {
-      "path": "mcp/eplan-mcp/README.md",
-      "bytes": 20995,
-      "sha256": "d90a43a361ccc66e0d717d7a5a8d17408f3efc92952dccb06b405721af7d8f46"
+      "path": "skill/eplan-engineering/.gitattributes",
+      "bytes": 65,
+      "sha256": "f88f8e0e602ec7233215d4fa82aca8acf773277d3840f522ceed2951947a2a0a"
     },
     {
-      "path": "mcp/eplan-mcp/README.zh-CN.md",
-      "bytes": 16693,
-      "sha256": "9fd1e570839a76aea946572ff80397f62e0104e67e0d1f0fe1c9402bb944b1a8"
-    },
-    {
-      "path": "SHA256SUMS.txt",
-      "bytes": 43341,
-      "sha256": "57fb47c35176a458b1e22a91b08628591aa9868639b8dcf0cfdbdb37a336523e"
+      "path": "skill/eplan-engineering/.github/workflows/ci.yml",
+      "bytes": 1190,
+      "sha256": "ff3254828c7524dc8676f8374e9f4722ebce0ef6357c691516e548b6205c087b"
     },
     {
       "path": "skill/eplan-engineering/.gitignore",
-      "bytes": 582,
-      "sha256": "58b084fde81a7457153eebd618be27fc301fb797a240eacf7c78fc26181277ed"
+      "bytes": 1169,
+      "sha256": "6b11a9fadf7f62711710e5220b90589d22fa631d210cb1127a3285bbbbdf522a"
     },
     {
-      "path": "skill/eplan-engineering/agents/openai.yaml",
-      "bytes": 245,
-      "sha256": "8468e6a020a1df93b5b442cc420bf293fede8d141abb1022979cafbb54f28725"
+      "path": "skill/eplan-engineering/CHANGELOG.md",
+      "bytes": 2099,
+      "sha256": "99448f05a3f01046b32fff9459a407ce50de1877f67aee1d60947c66d0f6268a"
     },
     {
-      "path": "skill/eplan-engineering/config/eplan-skill.config.example.json",
-      "bytes": 553,
-      "sha256": "33d8ec72342ae51506bafd72ea3f09da4c8906d1952e57a4b0644c2376b29dc4"
+      "path": "skill/eplan-engineering/CONTRIBUTING.md",
+      "bytes": 2558,
+      "sha256": "86359f15445739d536f244f69bb4f3aefeec78f433353bc3c276ee410e7a42a0"
     },
     {
       "path": "skill/eplan-engineering/LICENSE",
@@ -1663,53 +1683,308 @@
     },
     {
       "path": "skill/eplan-engineering/README.md",
-      "bytes": 4606,
-      "sha256": "f9d77f88ad911159e800596437d7251487f8c7877c7a0419c09c2062437e0c07"
+      "bytes": 8889,
+      "sha256": "601e236ff4ff2d827c02cd38041523df6b4a33e02f5a6e98a8cfb0f0f4c19c9b"
     },
     {
       "path": "skill/eplan-engineering/README_EN.md",
-      "bytes": 5539,
-      "sha256": "7d4988003c603a9ea1737639ffefb86576bb017494ca5a54c9ab5bf4e8e2b348"
+      "bytes": 9904,
+      "sha256": "5fefe158362f4bf3e4aac12ab7f4a9b72347efc4cbe8677c961987d8f7362810"
+    },
+    {
+      "path": "skill/eplan-engineering/SECURITY.md",
+      "bytes": 3345,
+      "sha256": "3b20b59305e070b83277deefc63f3b91356526fe70349c744dc09c8a51e86ec9"
+    },
+    {
+      "path": "skill/eplan-engineering/SKILL.md",
+      "bytes": 7817,
+      "sha256": "c5d5a609ffb6cbf5741e8209750fe99ce6687d3cce63d88adfe635e10b5065aa"
+    },
+    {
+      "path": "skill/eplan-engineering/agents/openai.yaml",
+      "bytes": 245,
+      "sha256": "8468e6a020a1df93b5b442cc420bf293fede8d141abb1022979cafbb54f28725"
+    },
+    {
+      "path": "skill/eplan-engineering/catalog/verified-parts.json",
+      "bytes": 20057,
+      "sha256": "ba19845609a957c0c2f5e188dbd9a63870b5fb3b99d32c93b53513531cd324ba"
+    },
+    {
+      "path": "skill/eplan-engineering/config/eplan-skill.config.example.json",
+      "bytes": 553,
+      "sha256": "33d8ec72342ae51506bafd72ea3f09da4c8906d1952e57a4b0644c2376b29dc4"
     },
     {
       "path": "skill/eplan-engineering/references/01-drawing-standards.md",
-      "bytes": 19825,
-      "sha256": "52aa530097409fdd85446501dacd23f5048119c2c58c0a0f93bcd9f39be4cb99"
+      "bytes": 21698,
+      "sha256": "55b8aa2182dd6b03834a0a7922dc1652cd8483e9996c1f78e35c12990481f42b"
     },
     {
       "path": "skill/eplan-engineering/references/02-excel-intake-schema.md",
-      "bytes": 14551,
-      "sha256": "25caad08908909e62bfe5ff354a0e458b01ef9c5b9d803aa640d93cc6263742e"
+      "bytes": 16268,
+      "sha256": "a7785a177d8e0742f29accf71f78ba931fc042ce95eda1158f70effffb2fdf59"
     },
     {
       "path": "skill/eplan-engineering/references/03-dataportal-sync.md",
-      "bytes": 11850,
-      "sha256": "3a38b64811a59476e304fe45c1dcc25bbe9481c871c5729a06783d833c5d185b"
+      "bytes": 13126,
+      "sha256": "54a3cdd3cec7cbc8c9c9421a22bb0e0ff326fb886ee2154e3adb6e1f50c7f85b"
     },
     {
       "path": "skill/eplan-engineering/references/04-native-workflow-and-qa.md",
-      "bytes": 14650,
-      "sha256": "1b7bab35eee1998c20ec38e8c9f9a6fc61a38ef602c86b0c96405c1af9486b90"
+      "bytes": 19360,
+      "sha256": "302d503eca5715219969f4c9e4e9d84b815a5f07e00f440a089863b8cdd538e3"
     },
     {
       "path": "skill/eplan-engineering/references/05-eplan-api-playbook.md",
-      "bytes": 35421,
-      "sha256": "0c2ffef1ff836f4f2e2065918663109ba3f6b394539fe6475152b1ecef897119"
+      "bytes": 39991,
+      "sha256": "3a3bb4005253b0055ad7be908c70823fc8ca32daf6315cefa725194869b3bd86"
     },
     {
       "path": "skill/eplan-engineering/references/06-config-and-sync.md",
-      "bytes": 4084,
-      "sha256": "09d9c86fb48133770d5c3bd7594e61981ca232f54c0d15542e188c43e422af25"
+      "bytes": 9603,
+      "sha256": "709e762cd733c3587cbd49ecbd8662bb8190ee8b16890802d18db371aa386381"
     },
     {
       "path": "skill/eplan-engineering/references/07-eplan-mcp-bridge.md",
-      "bytes": 12184,
-      "sha256": "a45f2199b27e8925772ebef24bc93bc9cf322561f5b87f983024e7edef052a63"
+      "bytes": 10796,
+      "sha256": "c61bb712a881e9e7e66b05299f82cd1f2557cd8114c1677f2c5ed4d8aada2e2a"
+    },
+    {
+      "path": "skill/eplan-engineering/requirements.txt",
+      "bytes": 114,
+      "sha256": "93b438c744cb3d092ed59006cf2ee9d60ae5fb4087927340248fd53467c130be"
+    },
+    {
+      "path": "skill/eplan-engineering/rules/default-drawing-rules.json",
+      "bytes": 23603,
+      "sha256": "c8f9cb3833d2221acc0dc56837f79920152c498c3b8ee8f2ed0ba81dc9e60772"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/download/ChinaPortalDownload.cs",
+      "bytes": 18934,
+      "sha256": "b59c05660716dae072ac25aa8af78512ccada80d329b4e6289075f7eb71e412e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/download/EplanEngineering.DataPortalBridge.csproj",
+      "bytes": 2503,
+      "sha256": "eea97391c382b76add61bd709d547abe4eeadd1f77c515c549352fd2cea37fd0"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/download/PortalBridgeAddIn.cs",
+      "bytes": 12391,
+      "sha256": "8169e485159c779518ab7b98fbcb16dd9a1d6f1500cdfc1f46c60e3960b73784"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/download/RegisterDataPortalBridge.cs",
+      "bytes": 1001,
+      "sha256": "c89f67d000d2ca43900b4d789af34dd92638d162ad5eee6bf416789598886a9a"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/native/BackupActionOperations.cs",
+      "bytes": 2690,
+      "sha256": "a45cf64f6d273a0058ad61e1590d7090ed9e64cd62c714ea93572acff7fbf96e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/native/MergeOperations.cs",
+      "bytes": 16457,
+      "sha256": "f40548b19bdac34a324aeaf69f33c7ca2d2d23d06f6fcf98ba217ce0e1f9c404"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/native/NativeLauncher.cs",
+      "bytes": 6368,
+      "sha256": "aafa3ec058aa6f89335b50637ccf376c1e055a1a21cf6575697edc0e615badc8"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/native/NativeLauncher.exe.config",
+      "bytes": 212,
+      "sha256": "5d4cd327e430b0139d55bb5204d25e3944214cbeaa75a3790bb6771ed04dc26d"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/native/ProductionMergeWorker.cs",
+      "bytes": 15732,
+      "sha256": "724ed677419f6b2846ee2e958e251b0eede0294be431d4ad238d9636616530a8"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/native/build.py",
+      "bytes": 2816,
+      "sha256": "ccefdada69822197d153459fee5385b6356ba99a0f450d1c37fae519c20e0744"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/pipeline/import_online.py",
+      "bytes": 16638,
+      "sha256": "00fc9580485f7bdcdecac0c72c8e4401f9784412f7e18b188cd1780a66251fd8"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/pipeline/merge_into_existing.py",
+      "bytes": 54677,
+      "sha256": "f8dbcc2813d738a8081e40aaeedd42210cf32ea769a277d057221c9882876af0"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/pipeline/run_excel_to_library.py",
+      "bytes": 13993,
+      "sha256": "1c25dcddf288f4ad3437a5be0545143e0083c33e38e81f668ddf5232243d7e1e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/pipeline/version_policy.py",
+      "bytes": 17938,
+      "sha256": "a38fae2e01fb34fa3148f9b54850fc852a73b1710458a52d334f76854655b5fe"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/dataportal-bridge/pipeline/win32_pipe.py",
+      "bytes": 8100,
+      "sha256": "fd2055b405cf3f1fbe989ac6deac4df8a8f802cc056a4fcb59b11574f2d37f0d"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiLauncher.cs",
+      "bytes": 10240,
+      "sha256": "2a91b8c6a6e1f1c6ed8c4167a0adc64ee6b9c5cbb2b9b788a4150d5671a09822"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiLauncher.exe.config",
+      "bytes": 212,
+      "sha256": "5d4cd327e430b0139d55bb5204d25e3944214cbeaa75a3790bb6771ed04dc26d"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.Caches.cs",
+      "bytes": 7897,
+      "sha256": "edadb5c0efb46c7f136491430373b17cf295ef986ca8dd93ef916718c940be94"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.Drawing.cs",
+      "bytes": 20247,
+      "sha256": "14685ebf27bf620eb4b7aa8ca31d744ff1b874533a3e23a387bd6423c209ba2a"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.Dxf.cs",
+      "bytes": 6218,
+      "sha256": "856943ab596a2423ec517c6c41a13307a19cc697817c9d79ea7574c6bc5aedf2"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.cs",
+      "bytes": 24795,
+      "sha256": "b69f4ef8f797f2a642afa3b1536a3b71ade62dc7567cbe9a063763f50e5af214"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Commands.cs",
+      "bytes": 29154,
+      "sha256": "fa12d4a64bf93e92b9fa41be949f3c1920410ddbe7091eb9bf20194258336c45"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Geometry.cs",
+      "bytes": 20236,
+      "sha256": "9d6d8083629e5e36e244a5e29fb9fb3df0434fcd1c3948c1f573c53c8f2d8dc0"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Release.cs",
+      "bytes": 13120,
+      "sha256": "2b6854cee0b11075babb8e5ab696a8b0f8d67bf7dae814ccd53784c8205c7d3b"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.cs",
+      "bytes": 28507,
+      "sha256": "ecdad60054b531c6e70e947cc96f4bf16f8ac88b297ea34fa77224ee23a745b7"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.cs",
+      "bytes": 88389,
+      "sha256": "83be6dbba62ec3f4a1475e87b8a6806204a18cfdb52f4471ca31a47bd45dcfe8"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/build.ps1",
+      "bytes": 2795,
+      "sha256": "af3ccc3085adec7d3dd7c283706ae37ff3313046fc0dcb523d4f731b36232de0"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-mcp-scripts/README.md",
+      "bytes": 2676,
+      "sha256": "eeba9460b1e7e013ba1716fd46cff9dce67cfbcc9393b4d67170159766e41048"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-mcp-scripts/corridor_inspect.cs",
+      "bytes": 6595,
+      "sha256": "8279fc68a989c2a1fa830d84c693932619f1911be984970ff68cee1567b3ba61"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-mcp-scripts/interruption_audit.cs",
+      "bytes": 5537,
+      "sha256": "778485e85d7f0e2f966fdb4e5bd2e8a0dd2842d1a3f8bb8fe648c6e2057c42b4"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/BUILD_PROVENANCE.md",
+      "bytes": 1968,
+      "sha256": "6e4210bef735d95503a58a4e4b9a45df5a8fc014c7e28a7ce02d658c5162e7cb"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/BackupActionOperations.dll",
+      "bytes": 6144,
+      "sha256": "b79b3ec7254f598028298b925ebd1e7c393e3da5bfe915f85df8f577d9f66605"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanApiLauncher.exe",
+      "bytes": 11776,
+      "sha256": "022bc1944b8aeeac9b145ef2a6f6d59b7f56745b193711aa23374bd5efa20139"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanApiLauncher.exe.config",
+      "bytes": 212,
+      "sha256": "5d4cd327e430b0139d55bb5204d25e3944214cbeaa75a3790bb6771ed04dc26d"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanApiRuntime.dll",
+      "bytes": 232448,
+      "sha256": "34f135a1105f7024f857b1283f51eab885e0f9de98f56e923cbc325183d5dab1"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanEngineering.DataPortalBridge.dll",
+      "bytes": 47616,
+      "sha256": "6aeb49409c75f080f28881e847036f4de00c97eabd0b9b0e547f1f2a94da313b"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/MergeOperations.dll",
+      "bytes": 20480,
+      "sha256": "13c57d8524be4cb3ba83313ffdf35ed3e64c8615f13805c55516c01076eac00f"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/NativeLauncher.exe",
+      "bytes": 7680,
+      "sha256": "fbcebe9f0c24b470e45e12dd6b0fc817c87fc5d917a59ffdd7155e3d3d3b031b"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/NativeLauncher.exe.config",
+      "bytes": 212,
+      "sha256": "5d4cd327e430b0139d55bb5204d25e3944214cbeaa75a3790bb6771ed04dc26d"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/ProductionMergeWorker.dll",
+      "bytes": 20480,
+      "sha256": "cb4f0de29c3df7608d2ada07fc80b921056621d6aab6653bff9be71bc64a672e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/checksums.sha256",
+      "bytes": 819,
+      "sha256": "5fd76d2d2880d360e617171192165884f05b74e7960700335ecd618f15df5d88"
     },
     {
       "path": "skill/eplan-engineering/scripts/_common.py",
       "bytes": 3363,
       "sha256": "9276949b3fd7319487b8b882a23305a7555188c292a6387632f1e3f38808dac0"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/bootstrap_runtime.py",
+      "bytes": 11729,
+      "sha256": "a976a2f552181aa2baffc64cb6818c0c9925b6fb27ed14672555204d3a756e5a"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/compile_intake_to_spec.py",
+      "bytes": 23533,
+      "sha256": "cd1a07216dd3111a336a579f65a72ab5be98961c2c5d1bbf8bb375759e279e38"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/diff_bom_procurement.py",
+      "bytes": 14939,
+      "sha256": "2ac113af14114a68ec801952cf5e69c1b421a1b2701fbe5db569faef7ac80733"
     },
     {
       "path": "skill/eplan-engineering/scripts/generate_intake_template.py",
@@ -1718,8 +1993,8 @@
     },
     {
       "path": "skill/eplan-engineering/scripts/inspect_intake.py",
-      "bytes": 17962,
-      "sha256": "3611f1e25dc20ca7d006a0039d257e9afd2fa96a7bf38930347dc741feeb2d5e"
+      "bytes": 28011,
+      "sha256": "6d73aac932fae84a192ac2437e464d805694fe568b00cd3ec8fafcf230e4c00c"
     },
     {
       "path": "skill/eplan-engineering/scripts/inspect_release.py",
@@ -1727,29 +2002,69 @@
       "sha256": "1f61a3c116d5d61f6d823bda2bb42f466d040733effcb2557d1f6026545b7f6d"
     },
     {
+      "path": "skill/eplan-engineering/scripts/normalize_2d_macro.py",
+      "bytes": 16925,
+      "sha256": "c7d282b4654c1483d6bf48bbc3895ccbe37d504a95aa7d6db919c66270ca238b"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/package_release.py",
+      "bytes": 9732,
+      "sha256": "c779257eee46355a1973c7c9fb15fbbcad0dc6ac3e03ed9b864873fb56fa6c25"
+    },
+    {
       "path": "skill/eplan-engineering/scripts/partscheck_match.py",
-      "bytes": 26406,
-      "sha256": "89e8607b13cd53662b0f73ef1a9d65d662c37464bd17dd1a232444e81e76d128"
+      "bytes": 30566,
+      "sha256": "883100e5e4750f03557ca45fb13b0354926ef73adab4730df0cbdb822fe44708"
     },
     {
       "path": "skill/eplan-engineering/scripts/preflight_env.py",
-      "bytes": 31825,
-      "sha256": "849cc82d49dfddbe24a7d5b04dc07af4006dfe6d1864d0b37535ad2462075c07"
+      "bytes": 31206,
+      "sha256": "6f91c44efbaa3f44c966b3e6b1f158f2abe1a18f75ca638e5600252531aa6bb4"
     },
     {
       "path": "skill/eplan-engineering/scripts/privacy_audit.py",
-      "bytes": 15733,
-      "sha256": "c0c77e114c6067154f0ee7597914cd3347e0a06b3c741c08422a0a65df80fbee"
+      "bytes": 20506,
+      "sha256": "77f9f438180eb7ebdeec693983cf741a050db356022e7db11ad4ca58c458a5dd"
     },
     {
-      "path": "skill/eplan-engineering/SKILL.md",
-      "bytes": 5745,
-      "sha256": "d8d67ddc8e712059170809f6d49577e504450d808a137628de1b2f8c32a6b20a"
+      "path": "skill/eplan-engineering/scripts/qa_pdf_visual.py",
+      "bytes": 17376,
+      "sha256": "8f612fe127e9514f1010332036b7dccec29e5373107423966f14fa3dbebfcc8e"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/query_catalog.py",
+      "bytes": 5289,
+      "sha256": "5c82bd5c6bfabf3d2741dba22266413d45d8a7da26a76ff61513da209273e1f2"
+    },
+    {
+      "path": "skill/eplan-engineering/setup.ps1",
+      "bytes": 1172,
+      "sha256": "adf2f4daeefdfca838f1bd999819603d8614653f78fd9db3a8cb0b94ffb669e3"
+    },
+    {
+      "path": "skill/eplan-engineering/templates/project-spec.example-visual.json",
+      "bytes": 175,
+      "sha256": "bf8b9c80b49ef336e35c8439f94bb2b66593861cfc53a574fb671b67c7ee0c9b"
+    },
+    {
+      "path": "skill/eplan-engineering/templates/project-spec.example.json",
+      "bytes": 26334,
+      "sha256": "500aa14b957cceb33937e08313f4594ffbfc5848bf6dbd316d802d5a394c7fba"
     },
     {
       "path": "skill/eplan-engineering/templates/project-standard-overrides.example.json",
-      "bytes": 2188,
-      "sha256": "743e889d2226eefbfb06b2e3cee922a809e2520bc2b446499c08f814e66154a6"
+      "bytes": 3261,
+      "sha256": "0ba614dfc0aa8f3792817378a668ef64c58ea65fc4c8f6d5ddf72b41672b0360"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/fixtures/native-open-pin.json",
+      "bytes": 179,
+      "sha256": "7abea16437b618f999ea2c5430d1d24380024b04b3e2c332130bf8cb58710a80"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_bom_procurement.py",
+      "bytes": 6941,
+      "sha256": "df6c7161a46454dce0f51dee77f275609542ab711c586fa976e16d5337227474"
     },
     {
       "path": "skill/eplan-engineering/tests/test_cli_portability.py",
@@ -1762,14 +2077,64 @@
       "sha256": "83418625813d2e4992defa531af2b17682cdaa233428ab704b49a8670fe30b3c"
     },
     {
+      "path": "skill/eplan-engineering/tests/test_dataportal_pipeline.py",
+      "bytes": 6916,
+      "sha256": "f10d0d0baf598fee8e024dd3af9b5083ac79679d67aa0e31d5b1a6ded189b7e5"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_default_drawing_rules.py",
+      "bytes": 4393,
+      "sha256": "cba6cb129b35114810157d787511d5a77d5bbfd4bb950291cf19674d509ed0b1"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_golden_example.py",
+      "bytes": 2748,
+      "sha256": "d205835e6a22be4607227b5347a168ec2cd793868b7c7480e5fb914abb71a226"
+    },
+    {
       "path": "skill/eplan-engineering/tests/test_inspect_release.py",
       "bytes": 4283,
       "sha256": "fea061096e33fd546499588d1055426df0ca6ab4a259510a530eb242ecf9a3f2"
     },
     {
+      "path": "skill/eplan-engineering/tests/test_intake_refs.py",
+      "bytes": 8081,
+      "sha256": "08be376136171a0ac9caae4049cc46688a88b3ed4fe710e10329c76a50314915"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_mcp_bridge_assets.py",
+      "bytes": 1795,
+      "sha256": "ea6d4d8acf63acc77b0e971861cb6ade4a4b2730b9a826c2262df62607ad0b91"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_normalize_2d_macro.py",
+      "bytes": 5248,
+      "sha256": "1cad92084b3245f5bc07b9b52ff04d1a48c2b49418617da88b97f7c40d4a008b"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_offline_release_smoke.py",
+      "bytes": 2351,
+      "sha256": "75ecd0b070c42a3bd000c89121a8022720ae5e86f0108637face2909b1e0cbad"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_package_release.py",
+      "bytes": 4243,
+      "sha256": "c1bce019847359b0e802f51668a5b54e113e66d02f9c809cda0baafe536a697f"
+    },
+    {
       "path": "skill/eplan-engineering/tests/test_partscheck_match.py",
-      "bytes": 10224,
-      "sha256": "49df6edf1372dbe5e770492453079ceab888f73064cb3e2d1b58f6b14717722c"
+      "bytes": 12198,
+      "sha256": "fc66cb172ab835012a98552e4334824d2912d4ee249f465814b01917645fd4cd"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_pdf_visual.py",
+      "bytes": 3434,
+      "sha256": "daaa28d19fe795cf1816a64cfe4492056bf251b8070d7e5ccca13d80bf72aa2c"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_prebuilt_manifest.py",
+      "bytes": 1650,
+      "sha256": "00dfc3119d018869dfd833376b91e8db5d7703417b78f7f1d60b320835767d47"
     },
     {
       "path": "skill/eplan-engineering/tests/test_preflight_env.py",
@@ -1778,8 +2143,18 @@
     },
     {
       "path": "skill/eplan-engineering/tests/test_privacy_audit.py",
-      "bytes": 5207,
-      "sha256": "37ce86713382aa56275ed5bfc4a871bd4f7b24ba482ea7c1a6c771922dc74e4b"
+      "bytes": 7146,
+      "sha256": "5df95273c67f32e01321257b8ae41f4cf0939cfadbfcbcc40ef866fbbf34857b"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_project_spec.py",
+      "bytes": 5938,
+      "sha256": "aba59afd1a304898ea3d2c4c3d5353bf0d8b822d935c9974f61296a4a03690b5"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_runtime_bootstrap.py",
+      "bytes": 2779,
+      "sha256": "f306f0b328cc8f529198fbf1e90b4a48ac10ee388d63064cadc6ca0cb24f4b6c"
     },
     {
       "path": "一键安装环境.ps1",
@@ -1793,8 +2168,8 @@
     },
     {
       "path": "使用说明.md",
-      "bytes": 9037,
-      "sha256": "16d4e513d62178b878e5ac61a3db73c4e2f52926427e88aa2cce3cc53025da2d"
+      "bytes": 9069,
+      "sha256": "fe53f8f7e1db956215b7c20a97bf10a64098ced4b8a4b5acbf15ecca3dcbbd78"
     },
     {
       "path": "双击_1_一键安装环境.bat",

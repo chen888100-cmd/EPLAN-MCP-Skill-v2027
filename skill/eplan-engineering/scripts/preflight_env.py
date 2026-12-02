@@ -18,7 +18,7 @@ else:
 
 
 TESTED_VERSIONS = ("2025", "2026", "2027")
-VERSION_PATTERN = re.compile(r"(?:[0-9]{4}|[0-9]+\.[0-9]+)(?:\.[0-9]+)*")
+VERSION_PATTERN = re.compile(r"[0-9]{4}(?:\.[0-9]+)*")
 PLATFORM_FILES = (
     "Eplan.exe",
     "Eplan.EplApi.Baseu.dll",
@@ -81,7 +81,7 @@ def version_order(version: str) -> tuple[int, ...]:
 def selected_version(value: object) -> str:
     if isinstance(value, str) and (value == "auto" or VERSION_PATTERN.fullmatch(value)):
         return value
-    raise ValueError("eplanVersion must be auto, a four-digit year, or a version prefix such as 2.9.3 or 2027.0.3")
+    raise ValueError("eplanVersion must be auto, a four-digit year, or a version prefix such as 2027.0.3")
 
 
 def version_matches(version: str, requested: str) -> bool:
@@ -602,26 +602,14 @@ def inspect(args: argparse.Namespace) -> dict:
     }
     database = config.path_for("partsDatabase", args.database, "EPLAN_PARTS_DB")
     if database:
+        companion = database.with_suffix(".adb")
         present = file_present(database)
-        if database.suffix.lower() == ".mdb":
-            result["partsDatabase"] = {
-                "path": str(database),
-                "format": "mdb",
-                "filePresent": present,
-                "companionPath": None,
-                "companionPresent": None,
-            }
-            if not present:
-                blockers.append("The parts database must be a nonempty .alk or .mdb file")
-            advisories.append("Legacy .mdb parts database detected (classic EPLAN 2.9.x format; .adb companion directory is not used).")
-        else:
-            companion = database.with_suffix(".adb")
-            result["partsDatabase"] = {"path": str(database), "filePresent": present,
-                                       "companionPath": str(companion), "companionPresent": companion.is_dir()}
-            if database.suffix.lower() != ".alk" or not present:
-                blockers.append("The parts database must be a nonempty .alk file")
-            if not companion.is_dir():
-                blockers.append("The parts database is missing its .adb companion directory")
+        result["partsDatabase"] = {"path": str(database), "filePresent": present,
+                                   "companionPath": str(companion), "companionPresent": companion.is_dir()}
+        if database.suffix.lower() != ".alk" or not present:
+            blockers.append("The parts database must be a nonempty .alk file")
+        if not companion.is_dir():
+            blockers.append("The parts database is missing its .adb companion directory")
 
     managed = config.path_for("managedDir", args.managed_dir)
     if managed is None and database:

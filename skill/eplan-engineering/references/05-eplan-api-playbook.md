@@ -1,8 +1,10 @@
-# EPLAN Electric P8 2025/2027 API 实战手册
+# EPLAN Electric P8 API 实战手册
 
 本手册记录 EPLAN Electric P8 2027.0.3.27481 原生连接回读与 PDF 渲染复核中观察到的行为。EPLAN 2025.0.3 的原生报表与归档恢复有独立验证基线。移植到 2025 或其他构建时，请用目标版本的 API 文档、符号库和代表回路复核本文参数。文中的辅助函数名用于解释实现步骤，可映射到自己的生成器。
 
 先用项目覆盖模板确定环境相关值。`symbolLibraries` 和 `layers` 记录项目实用的库和图层，`drawingFrame.innerBoxMm` 记录实测图框内框，`masterData` 记录宏子目录、表格和母版页，`pdfExport.schemeName` 控制 PDF 方案选择。下文的设备型号、位置代号、符号库、图层和毫米数是对应样例的验证证据。移植时保留原生对象、连通和报表机制，按目标安装及样页重新确认这些值。[制图覆盖模板](../templates/project-standard-overrides.example.json)
+
+初始化后，`EplanApiLauncher.exe` 可直接调用 `inspect`、`audit`、`probe-panel` 和 `export-pdf`。通用工具库供工程生成器复用。项目的母版、符号库、报表和选型由实际输入指定。[初始化及 CLI](06-config-and-sync.md)
 
 
 ---
@@ -47,6 +49,20 @@
 ---
 
 ## 二、典型页面零交叉布局
+
+通用生成器按项目规格提取原生放置对象和可核实的直角路由，页面可重复按业务键编译。功率与端接缺口留在报告。复用 `ApplyLocationPrefixToVisibleNames`、`ValveCable`、`NormalizeWireLabelsAndColors`、`ArrangeContactImages` 和 `RenderDxfGeometry` 时传入实际页、部件、线色和坐标。`ReadDxfGeometry` 可从 ASCII DXF 的模型空间读取 LINE、CIRCLE、ARC、LWPOLYLINE 和 TEXT，`RenderDxfGeometry` 按调用方已验证的毫米比例与偏移放置。对于使用其他实体、外部参照或块定义的底图，先在 CAD 环境核对转换结果。[通用 API 源码](../runtime/eplan-api-kit)
+
+~~~powershell
+EplanApiLauncher.exe render-dxf working.elk '=DEMO+c01/805' door.dxf dxf-report.json --scale 1:10 --offset 12,8 --create-page
+EplanApiLauncher.exe create-2d-macro seed.elk macro-spec.json device.ema macro-report.json
+python scripts/normalize_2d_macro.py --check device.ema
+python scripts/normalize_2d_macro.py --fix input.ema --output clean.ema
+python scripts/normalize_2d_macro.py --from-template clean.ema --width 45 --height 100 --label XB008 --output resized.ema
+~~~
+
+`render-dxf` 的缩放和偏移作用于模型空间毫米坐标，默认为 1:1 与零偏移。新增页使用完整原生页名，写入前默认归档。已有验证回退点时可显式使用 `--no-backup`。生成后比较落图统计和真实几何。
+
+宏规格使用 `schemaVersion: 1`、`widthMm`、`heightMm`、`label` 和可选的 `variant`、`ports`。可直接使用公版目录单个结果的 `dimensionsMm` 和 `orderNumber`。端子、指示灯和 RJ45 的实际几何可用 `kind`、`x`、`y`、`width`、`height`、`label` 记录。原生输出在临时工程内绘制并按 RT=6 重开核对包围盒。离线工具清理笔型、项目来源、宏框和已失效的图像。派生输出应再核对真实安装与开孔尺寸，遇到尚未识别的图元类型会报告并停止派生。[宏质检及派生](../scripts/normalize_2d_macro.py)
 
 ### 2.1 24V 开关电源分配页（一页一电源、从上往下、正负极零交叉）
 
@@ -110,6 +126,8 @@
      - 电磁阀单列回路（上端子 `y=196` → 阀线圈 `y=150` → 下端子 `y=108`，中间被现场 `LocationBox` `y=124..178` 包裹）须在上下两端点全部放完后调用 `ValveCable`：在上段柜内侧（`yTop=186`，框外）建主 `CABDL`（`isMain=true`、`FUNC_CABLETYPE="RVVP 3×0.5"`（示例值，适用于经项目校核的三芯屏蔽控制缆，采购规格变化时同步替换）、`FUNC_CABLELENGTH`、`FUNC_CABLEWIRECOUNT="3"`、芯 `"1"`，标签右偏 `x+4.2` 避开红芯号 `1` 且列 8 不碰右框），在下段柜内侧（`yBot=116`，框外）建同名副段 `CABDL`（`isMain=false`、`ClearProps` 隐藏重标、芯 `"2"`）。双段均位于 `LocationBox` 外保持柜内 DT，确保 `dupMainCables=0`、每阀 `connCount=2`、100% 进电缆总表；
      - 当电缆导线同时挂有 `WN` 线号点（如出柜回线 `0V020101`、模拟量 `51-07` 或交流 `N/PE`）时，二次 `Generate().Connections()` 会把 `WN` 的颜色 `"BU"`/`"LBU"`/`"GNYE"` 覆盖到电缆芯上！必须在建电缆芯 `CDP/CDPNG` 时同步登记 `CableCoreMap.Add((cp, core))`，在 `ApplyWireColorsPost()` 最前端先恢复每枚登记 `CDP` 的 `CDP_CON_WIRENUMBER` 与 `CONNECTION_WIRENUMBER`，再优先挑选无 `CDP_CON_DESIGNATION` 的纯电缆芯 `CDP` 并回写到 `c.Properties.CONNECTION_WIRENUMBER` 及该连接全部 `CDP` 上，确保阀缆稳显 `['1','2']`、模拟量稳显 `['1','2']`、风机稳显 `['L','N','PE']` 而图面零残留 `"BU"`！
    - **伺服菊花链跳线按 `/800` 安装板实尺区分长度**：同排紧邻驱动器之间用 `0.3 m` 超六类双屏蔽成品跳线（T568B）；跨排/跨导轨级联（如 `c01` 上下排 `AX05→AX06` `-70W3`）须识别为跨排链路并标注手工超柔 CAT6（`~1.0 m`），不可一刀切按 `0.3 m` 统计。
+   - **面对面引脚严禁同行直放行内 `BP#4` + 只读走廊与中断点审计**：相邻变频器等面对面引脚处在同一 `Y` 坐标时，同行直放行内 `BP#4` 无法阻断水平自动连线并导致相邻器件横向串电，必须先在引脚外侧放 90° 转角（`SPECIAL/CO#0` 或 `SPECIAL/CO#1`）隔断再引出断点；大量布线前可用 [corridor_inspect.cs](../runtime/eplan-mcp-scripts/corridor_inspect.cs) 抓取走廊图元坐标，生成连接后可用 [interruption_audit.cs](../runtime/eplan-mcp-scripts/interruption_audit.cs) 校验零奇数非星形组、零落单断点及 `BP#0`/`BP#4` 页边安全边距。
+   - **EPLAN 2027 C# API 常见成员踩坑**：读取放置符号名需访问 `sr.SymbolVariant?.Parent?.Name` 与 `sr.SymbolVariant?.VariantNr`（不可用 `SymbolName`/`Name`）；遍历子属性放置需用 `placement.PropertyPlacements`（`PropertyPlacement`），读取图形文本显示内容使用 `TextBase.GetDisplayString()`；读取中断点关联参考优先通过原生属性编号 `24300`/`24301` 读取。
 10. **整页居中、90° 竖排防挤压与可读性全检门禁**：
     - **整页视觉居中与四周边距自动校验**：在 PyMuPDF 验收脚本中按实际内框位置和 `drawingFrame.innerBoxMm` 统计全部路径与文字的联合包围盒，计算 `L/R/T/B` 边距和 `dX/dY`。原则上全图目标 `|dX| ≤ 8 mm`、`|dY| ≤ 10 mm`，常规页四周边距 `≥ 8 mm`、满页密集伺服/I/O 页 `≥ 6 mm`。重点核对电源、阀、远程站、急停、HMI 和横式安装板的偏移和顶边。
     - **长中断点/功能文本/部件号横向受限时优先 90° 竖排**：跨页控制/I/O/模拟量信号中断点采用 **`原页码代号_工程信号名`**（如 `150IO1P9_ES600_RUN`、`155DO1P16_ES600_RST`、`160AI1P6_AO_PRESS`）；在密集引脚列（如 16 路 `QT16`、模拟量双通道、密集继电器/断路器列）横向放不下时，对中断点名、功能文本或部件号显式设 `90°` 竖排沿竖直导线侧展示，保持正常清晰字号，不缩成微缩字也不挤压邻列。
@@ -122,6 +140,8 @@
 ---
 
 ## 四、原生 2D 安装板（`/800`）、DXF 柜门图（`/805`）与原生嵌入式报表实战避坑
+
+符号变体按工程实例缓存。安装板按部件号、部件变体、宏变体、对齐基准和宏哈希复用实际测得的原点偏差。优先移动本次新增对象并重测位置，必要时在独立的生成事务内重放。带 `--macro-cache` 时保存项目本地 JSON，跨会话继续使用同一已核实宏，宏变化后重新测量。
 
 安装板和柜门布局均以原生 `PAN`、`PANP` 和嵌入式设备清单的实际回读为准。先对项目样板中的同类页验证比例、部件引用和报表来源。
 
@@ -145,6 +165,7 @@
 5. **端子排 `PANP` 进入嵌入式报表的正确挂接**：
    - 端子排 `PANP` 设 `ap.Name = fullDt; ap.IsMainFunction = false;` 后会关联原理图 `TDEF`（`TDEF` 本身无部件引用）；若不显式保留其端子料号引用，嵌入式清单会整批跳过所有端子排！
    - **解法**：端子排 `PANP` 统一选用已绑定原厂 `RT=6` 端子宏的标准料号（如 `PXC.3031212`，并设 `ARTICLE_TYPENR = "ST 2,5"`），在 `ap.IsMainFunction = false;` **之后**校验 `if (ap.ArticleReferences.Length == 0) ap.AddArticleReference(pnr, "1", 1);`，并在其外围画端子排真实占宽框，既能在四列清单中每排精准列出 1 行，又不重复计入主功能 BOM。
+6. **PLC 和远程 I/O 预留空间。** 有可用导轨或可调整空间时，在可扩展机架右侧保留连续模块净宽，并用虚线框标出预留区。按实际放置对象的 `GetBoundingBox()` 校核模块宽度、扩展端向、右端净空和所在导轨。先计算各排器件及扩展区占宽，再移开阻挡余量的断路器、交换机及继电器。只扩远程 I/O 的项目在各远程站排计算预留。默认参考 2–5 块模块或约 100–250 mm，复核实际模块数量和端盖。将 PLC、交换机、光纤收发器、网关及远程 I/O 耦合器优先就近同排安排，再按实际端口方向和走线核成品跳线长度。读回面板和部件放置对象的坐标并检查 PDF，确保其他器件无侵入。项目覆盖字段为 `panelLayout.plcIoExpansion`。[默认规则](../rules/default-drawing-rules.json)
 
 ### 4.3 EPLAN 原生嵌入式报表（`Reports.CreateEmbeddedReport`）与可点击跳转 PDF
 1. **原生 4 列嵌入式箱柜设备清单**：
