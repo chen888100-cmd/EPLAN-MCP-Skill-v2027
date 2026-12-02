@@ -3,6 +3,8 @@
 基于 **FastMCP (`mcp>=1.30.0`) + `pythonnet` (`coreclr` / `.NET Framework 4.8.1`) + EPLAN 官方 Remote Client gRPC API + Roslyn 进程内热编译** 的 EPLAN Electric P8 自动化控制服务与工程 Skill 一体化发布包。
 
 > 兼容 **EPLAN Electric P8 2027（.NET 8 `coreclr`）** 与 **EPLAN 2026（.NET Framework 4.8.1）**，完整支持 `Stdio` 与 `streamable-http` 双传输模式，共发布 **282 / 288 MCP 工具** 与 **27 个内置 Roslyn C# 脚本**。
+>
+> 🙏 **致谢上游开源项目**：本仓库在 **[Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp)**（作者：[Christian D. Lopez](https://github.com/Canary-ECAD)，文档：[covaga.dev](https://covaga.dev)）与 **`eplan-engineering` Skill** 基础上完成深度性能优化、安全加固与多客户端整合，特此向原作者及全体贡献者致谢！
 
 ---
 
@@ -41,6 +43,14 @@
 
 ---
 
-## 开源协议与致谢
+## 上游致谢与开源许可 (Credits & Licenses)
 
-- 本项目基于上游开源项目 [Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp)（MIT License，`Copyright (c) 2025 Christian D. Lopez`）进行深度性能优化、安全加固与工程 Skill 集成，完整保留原 [mcp/eplan-mcp/LICENSE](mcp/eplan-mcp/LICENSE) 声明。
+本项目站在以下优秀开源项目的肩膀上，谨向原作者与社区贡献者致以诚挚感谢：
+
+| 组件 | 上游来源 / 原作者 | 开源协议 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **`eplan-mcp` 核心服务端与 .NET 宿主** | [Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp) · **Christian D. Lopez**（文档：[covaga.dev](https://covaga.dev)） | MIT License | 提供三层架构设计（FastMCP + pythonnet + Remote Client gRPC + Roslyn C# 宿主）与工具生态；关联上游生态：[eplan-cloudflare-rags](https://github.com/Canary-ECAD/eplan-cloudflare-rags)、[eplan-scripting-skill](https://github.com/Canary-ECAD/eplan-scripting-skill) |
+| **`eplan-engineering` 工程技能包** | **`Contributors`**（详见 [skill/eplan-engineering/LICENSE](skill/eplan-engineering/LICENSE)） | MIT License | 提供工业电气制图标准、R01 Excel 资料门禁、Data Portal 查号与原生验收工作流 |
+| **本仓库优化与整合发布** | `chen888100-cmd` | MIT License | 在上游基础上完成连接复用/并发队列、Roslyn 沙箱加固、`UndoStep` 自动回滚、`BootstrapRun`/`LiveDispatch` 常驻加速、`.NET 8` ALC 卸载修复、紧凑 JSON 传输、多客户端一键安装与 6 步自检脚本整合 |
+
+- 仓库完整保留上游声明文件：[mcp/eplan-mcp/LICENSE](mcp/eplan-mcp/LICENSE)、[skill/eplan-engineering/LICENSE](skill/eplan-engineering/LICENSE) 与根目录 [LICENSE](LICENSE)。
