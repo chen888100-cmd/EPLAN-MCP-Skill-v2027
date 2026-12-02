@@ -1,0 +1,88 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "EplanMcp.Host.AddIn/0.3.0": {
+        "dependencies": {
+          "EplanMcp.Eplan": "0.3.0",
+          "EplanMcp.Scripting": "0.3.0"
+        },
+        "runtime": {
+          "EplanMcp.Host.AddIn.dll": {}
+        }
+      },
+      "EplanMcp.Contracts/0.3.0": {
+        "runtime": {
+          "EplanMcp.Contracts.dll": {
+            "assemblyVersion": "0.3.0.0",
+            "fileVersion": "0.3.0.0"
+          }
+        }
+      },
+      "EplanMcp.Eplan/0.3.0": {
+        "dependencies": {
+          "EplanMcp.Scripting": "0.3.0"
+        },
+        "runtime": {
+          "EplanMcp.Eplan.dll": {
+            "assemblyVersion": "0.3.0.0",
+            "fileVersion": "0.3.0.0"
+          }
+        }
+      },
+      "EplanMcp.Scripting/0.3.0": {
+        "dependencies": {
+          "EplanMcp.Scripting.Core": "0.3.0"
+        },
+        "runtime": {
+          "EplanMcp.Scripting.dll": {
+            "assemblyVersion": "0.3.0.0",
+            "fileVersion": "0.3.0.0"
+          }
+        }
+      },
+      "EplanMcp.Scripting.Core/0.3.0": {
+        "dependencies": {
+          "EplanMcp.Contracts": "0.3.0"
+        },
+        "runtime": {
+          "EplanMcp.Scripting.Core.dll": {
+            "assemblyVersion": "0.3.0.0",
+            "fileVersion": "0.3.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "EplanMcp.Host.AddIn/0.3.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "EplanMcp.Contracts/0.3.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "EplanMcp.Eplan/0.3.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "EplanMcp.Scripting/0.3.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "EplanMcp.Scripting.Core/0.3.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

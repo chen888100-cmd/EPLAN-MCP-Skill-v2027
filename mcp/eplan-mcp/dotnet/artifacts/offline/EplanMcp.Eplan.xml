@@ -1,0 +1,600 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>EplanMcp.Eplan</name>
+    </assembly>
+    <members>
+        <member name="T:EplanMcp.Eplan.Describe">
+            <summary>
+            EPLAN objects as plain dictionaries for a script result. Every field is read on its own; a
+            field that throws is null and its error is collected in "err".
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.Handle(Eplan.EplApi.DataModel.StorableObject)">
+            <summary>"TypeId/ObjectId/0": the handle form Edit.SelectObjects takes (0 = persistent).
+            Null when unreadable.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.Placement(Eplan.EplApi.DataModel.Placement)">
+            <summary>{type, layer_name, layer_id, x, y, err}.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.Text(Eplan.EplApi.DataModel.Graphics.TextBase)">
+            <summary>
+            {type, raw_text_contents, display_string, writable, x, y, err}. Takes TextBase, not Text:
+            a PropertyPlacement (device tag, description) derives from TextBase directly and would be
+            missed by OfType&lt;Text&gt;(). Only a plain Text stores its own contents (and is writable);
+            a PropertyPlacement shows a property of its owner.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.Function(Eplan.EplApi.DataModel.Function)">
+            <summary>{type, name, visible_name, connection_point_count, err}.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.FunctionFull(Eplan.EplApi.DataModel.Function,System.String,System.String,System.Boolean)">
+            <summary>
+            One function in depth: page, device tag, type, names, optional string id, connection
+            points (designation from the Pin, name from the ConnectionPointPosition, per index),
+            supplementary fields 1 and 2 (raw), the active property arrangement and the symbol.
+            The string id is opt-in: it is valid only while the project stays open, so it makes two
+            otherwise equal reports differ.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.Storable(Eplan.EplApi.DataModel.StorableObject)">
+            <summary>{type, type_name, handle, name, identifying_name, page, err}. For a function the
+            identifying name is its device tag.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Describe.Page(Eplan.EplApi.DataModel.Page,System.Boolean,System.Boolean,System.Boolean,System.Int32)">
+            <summary>
+            A page with its placements, texts and/or functions, each list capped at
+            <paramref name="max"/> (totals are always counted).
+            </summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Functions">
+            <summary>Finding functions.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.All(Eplan.EplApi.DataModel.Project)">
+            <summary>Every function in the project database, placed or not (never null).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.OnPage(Eplan.EplApi.DataModel.Page)">
+            <summary>The functions placed on the page.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.DeviceTag(Eplan.EplApi.DataModel.Function)">
+            <summary>FUNC_DEVICETAG_FULLNAME: the device tag WITHOUT the structure prefixes; null when
+            unreadable.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.FullDeviceTag(Eplan.EplApi.DataModel.Function)">
+            <summary>FUNC_FULLDEVICETAG: the whole device tag including structures.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.SymbolName(Eplan.EplApi.DataModel.Function)">
+            <summary>The symbol name the function is placed with, or "".</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.Find(Eplan.EplApi.DataModel.Page,System.String,System.String,System.Int32,System.String@)">
+            <summary>
+            One placed function on a page: device tag equal to <paramref name="deviceTag"/> (when
+            given) and symbol name starting with <paramref name="symbolPrefix"/> (when given), the
+            <paramref name="occurrence"/>-th (0-based) of the matches. A symbol prefix is the practical
+            selector for symbols that carry no device tag.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Functions.Named(System.Collections.Generic.IEnumerable{Eplan.EplApi.DataModel.Function},System.String)">
+            <summary>The functions on the page whose placement Name equals <paramref name="name"/>
+            (case-insensitive), skipping removed ones.</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Guards">
+            <summary>
+            Checks that keep a writing script from doing more than it was asked: a count limit for bulk
+            writes, and the envelope that ties a snapshot file to its kind, schema and project. Plain
+            data only (no EPLAN types), so they are unit-tested without EPLAN.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Guards.OverLimit(System.Int32,System.Int64,System.String)">
+            <summary>
+            Null when <paramref name="count"/> objects may be written under <paramref name="limit"/>;
+            otherwise why not. A count of 0 is refused too: a bulk write that matches nothing is
+            almost always a wrong scope, not a success.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Guards.SnapshotEnvelope(System.String,System.Int32,System.String,System.String,System.Object)">
+            <summary>The snapshot envelope: {kind, schema, project, project_path, created_utc, rows}.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Guards.CheckSnapshot(System.Object,System.String,System.Int32,System.String,System.Boolean,System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.Object}}@)">
+            <summary>
+            Checks a parsed snapshot file before anything is restored from it. Null when it is a
+            <paramref name="kind"/> snapshot with a schema this code reads (1..<paramref name="schema"/>),
+            taken from a project named <paramref name="project"/> (or <paramref name="allowOtherProject"/>),
+            holding at least one row; <paramref name="rows"/> then holds the rows. Otherwise the reason.
+            </summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Layers">
+            <summary>The project's graphical layer table.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Layers.Table(Eplan.EplApi.DataModel.Project)">
+            <summary>[{name, id, description, visible, locked, printed, custom, err}].</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Lines">
+            <summary>The lines and arcs drawn on a page, and their pens (line style, width, colour).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Lines.InArea(Eplan.EplApi.DataModel.Page,System.Double,System.Double,System.Double,System.Double)">
+            <summary>Every line and arc on the page whose bounding box lies wholly inside the area
+            (x0, y0)-(x1, y1), in page millimetres.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Lines.Describe(Eplan.EplApi.DataModel.Graphics.GraphicalPlacement)">
+            <summary>{handle, type, layer, box, style, factor, width, colour, pattern}.</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.MacroBoxes">
+            <summary>
+            Survey and restore of macro boxes, and how EPLAN ties placements to them.
+            <para>A <see cref="T:Eplan.EplApi.DataModel.MacroBox"/> is its own placement type: a check that counts functions,
+            texts and property placements does not see it. Its <c>Location</c> getter throws; the
+            geometry is <see cref="P:Eplan.EplApi.DataModel.MacroBox.InsertionPoint"/> and the logical area, with the bounding box
+            as a fallback for boxes whose logical area is degenerate.</para>
+            </summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.MacroBoxes.MacroFileNameProperty">
+            <summary>The macro file name, read through the property system.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.OnPage(Eplan.EplApi.DataModel.Page)">
+            <summary>Every macro box on the page.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.Describe(Eplan.EplApi.DataModel.MacroBox,System.String)">
+            <summary>
+            One box as a restorable row: identity (page, macro, variant), flags, geometry (insertion
+            point, logical area, bounding box), appearance (layer, pen) and its property texts.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.Survey(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Project)">
+            <summary>Every macro box in the project as <see cref="M:EplanMcp.Eplan.MacroBoxes.Describe(Eplan.EplApi.DataModel.MacroBox,System.String)"/> rows, plus the boxes
+            that could not be read: {rows, problems, pages}.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.Restore(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Project,System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.Object}},System.Boolean,System.Boolean)">
+            <summary>
+            Re-creates the boxes the project is missing from survey rows. A box is identified by
+            (page, macro, variant, rectangle rounded to 0.01 mm): one page can hold several boxes of
+            the same macro and variant. An existing box is re-styled (flags, drawing order,
+            appearance) when <paramref name="updateExisting"/>, never duplicated. With
+            <paramref name="dryRun"/> nothing is written; "would_create" and "would_restyle" count what
+            a real run changes. "rows" holds one outcome per survey row (page, macro, variant, action,
+            error).
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.FindPage(System.Collections.Generic.Dictionary{System.String,System.Collections.Generic.List{System.Int32}},System.String,System.String,System.String@)">
+            <summary>The index of the one page a row names: by its "page" (full Name or
+            IdentifyingName) and, when the row has it, "page_identifying_name". -1 with
+            <paramref name="error"/> null when no page matches, or set when several do.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.Try(System.Collections.Generic.List{System.String},System.String,System.Action)">
+            <summary>Runs one setting; a failure is recorded as "name: error", never thrown.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.Links(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Project,System.Collections.Generic.ICollection{System.String})">
+            <summary>
+            How EPLAN links placements to the boxes on the given pages: per box its ReferencesActive
+            flag, how many placements it references, which referenced objects are other boxes, its
+            group chain, the boxes that reference it, and the boxes sharing objects with it.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.PrepareInspect(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Project,System.Collections.Generic.ICollection{System.String})">
+            <summary>
+            What "Prepare macros for automatic generation" leaves on each box of the given pages:
+            usage, stored vs. automatic name / version / part number / part variant, the insertion
+            point (handle) flag, references, and how the box and the placements inside its area are
+            grouped.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.InGroupTree(Eplan.EplApi.DataModel.Placement,Eplan.EplApi.DataModel.Group)">
+            <summary>True when <paramref name="p"/> sits in <paramref name="group"/> at any depth.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.LocationOf(Eplan.EplApi.DataModel.Placement)">
+            <summary>A symbol reference's location, else the centre of the bounding box.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.SetEnums(Eplan.EplApi.DataModel.MacroBox,System.Collections.Generic.Dictionary{System.String,System.Object},System.Collections.Generic.List{System.String})">
+            <summary>The enum-valued settings, set by NAME so no numeric value is hard-coded. A name
+            the enum does not have leaves the value Create gave it.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.ApplyAppearance(Eplan.EplApi.DataModel.MacroBox,System.Collections.Generic.Dictionary{System.String,System.Object},System.Collections.Generic.List{System.String})">
+            <summary>The source's layer, pen and visibility on the drawn rectangle, and the source's
+            text formats on the box's own texts, matched by (property, index). Create(Page) already
+            gives a default set of texts, so they are re-formatted, not doubled.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.MacroBoxes.Area(System.Collections.Generic.Dictionary{System.String,System.Object},System.Double@,System.Double@,System.Double@,System.Double@)">
+            <summary>The rectangle for a restored box: the logical area, or the bounding box when
+            the logical area is degenerate.</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Pages">
+            <summary>Finding pages and what is placed on them.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Pages.All(Eplan.EplApi.DataModel.Project)">
+            <summary>Every page of the project (never null).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Pages.Matches(Eplan.EplApi.DataModel.Page,System.String)">
+            <summary>True when the page's Name or IdentifyingName equals <paramref name="name"/>
+            (case-insensitive).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Pages.Find(Eplan.EplApi.DataModel.Project,System.String,System.String@,System.Boolean)">
+            <summary>
+            One page by name: an exact Name / IdentifyingName match, else (when
+            <paramref name="allowPartial"/>) the first page whose Name contains it. Null with an
+            <paramref name="error"/> naming some of the pages that do exist.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Pages.Require(Eplan.EplApi.DataModel.Project,System.String,System.Boolean)">
+            <summary>The page, or a refusal (<c>{"error": ...}</c>) carrying the not-found message.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Pages.Placements(Eplan.EplApi.DataModel.Page)">
+            <summary>Everything placed on the page, through the finder (never null).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Pages.InScope(Eplan.EplApi.DataModel.Page,System.String,System.Collections.Generic.ICollection{System.String})">
+            <summary>
+            True when the page is in scope: no prefix and no names means every page; else an exact
+            name from <paramref name="names"/>, or a Name / IdentifyingName starting with
+            <paramref name="prefix"/>.
+            </summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Parts">
+            <summary>
+            Snapshot and restore of the parts (article references) on functions, for putting parts back
+            after an operation that drops them. A function is matched first by its object identifier
+            (when the snapshot comes from the same project), then by a key: (page, full device tag,
+            function definition, category, symbol, variant, connection point designations 1-4), and for
+            an older snapshot by (page, device tag, symbol, category, connection points), then loosely by
+            (page, device tag, symbol). See <see cref="M:EplanMcp.Eplan.Parts.Plan(System.Collections.Generic.IList{System.Collections.Generic.Dictionary{System.String,System.Object}},System.Collections.Generic.IList{System.Collections.Generic.Dictionary{System.String,System.Object}},System.Boolean)"/>.
+            </summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.Parts.SnapshotSchema">
+            <summary>The snapshot schema this code writes. Schema 1 files (no id, no full device tag)
+            are still read, through the key path.</summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.Parts.ConnectionDesignation">
+            <summary>FUNC_CONNECTIONDESIGNATION, indexed by connection point.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Row(Eplan.EplApi.DataModel.Function)">
+            <summary>One function: {id, page, dt, full_dt, definition, symbol, variant, category,
+            is_main, fixed, cp[4], parts[], error?}. An unplaced function has page "", symbol "" and
+            variant -1.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Read(Eplan.EplApi.DataModel.Function)">
+            <summary>The function's article references: [{part, variant, count, pos, assembly}].</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Snapshot(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Project,System.String)">
+            <summary>A <see cref="M:EplanMcp.Eplan.Parts.Row(Eplan.EplApi.DataModel.Function)"/> for every function (placed or not) whose page starts with
+            <paramref name="pagePrefix"/> (all when empty).</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Parts.Match">
+            <summary>One snapshot row's match: the index into the current rows (-1 when none), how it
+            matched ("id", "key", "older_key", "loose", with "+main_of_N" when the single main among N
+            was taken), or "ambiguous" / "none"; for a tie, the candidate indexes.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Plan(System.Collections.Generic.IList{System.Collections.Generic.Dictionary{System.String,System.Object}},System.Collections.Generic.IList{System.Collections.Generic.Dictionary{System.String,System.Object}},System.Boolean)">
+            <summary>
+            Matches snapshot rows to the current functions (both as <see cref="M:EplanMcp.Eplan.Parts.Row(Eplan.EplApi.DataModel.Function)"/> data); plain data
+            only, so it is unit-tested without EPLAN. Pass 1 (only with <paramref name="useIds"/>, i.e.
+            the snapshot is from this project): a row whose id names a current function of the same
+            category and device tag takes it. Pass 2, for the rest: the key (schema 2 rows) or the
+            older key then the loose key (schema 1 rows); functions claimed by id are no candidates. Several
+            candidates with exactly one main function take the main; otherwise the row is a tie and
+            lists them. One <see cref="T:EplanMcp.Eplan.Parts.Match"/> per snapshot row, in order.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Restore(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Project,System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.Object}},System.String,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            Puts snapshot parts back. Only snapshot rows WITH parts are considered; a row without
+            parts never removes anything. A row's parts were read from that very function, so they go
+            back on the matched function itself, auxiliary functions and terminals included: EPLAN
+            keeps article references per function (terminals and article placements carry their own,
+            different from the device's main function). Only a row recorded as a MAIN function that
+            now matches a non-main one goes to the device's single main function; with
+            <paramref name="promoteMain"/>, when the device has no main at all, the matched function is
+            made main again. A fixed device is never changed. <paramref name="useIds"/>: the snapshot
+            is from this project, so its ids may be used. With <paramref name="dryRun"/> nothing is
+            written and the counts say what would change. Returns the summary; the per-row outcomes
+            (ties with their candidates) are in "rows".
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Bag(System.Collections.Generic.IEnumerable{System.Collections.Generic.Dictionary{System.String,System.Object}})">
+            <summary>(part, variant) -&gt; summed count.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.SameBag(System.Collections.Generic.Dictionary{System.String,System.Int32},System.Collections.Generic.Dictionary{System.String,System.Int32})">
+            <summary>True when both bags hold the same parts with the same counts.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Parts.Device(System.Collections.Generic.Dictionary{System.String,System.Object})">
+            <summary>The device a snapshot row belongs to: its full device tag, or its device tag for
+            a schema 1 row (main functions are indexed under both).</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.PlainJson">
+            <summary>
+            JSON as plain CLR data: objects become Dictionary&lt;string, object?&gt;, arrays List&lt;object?&gt;,
+            numbers double, plus string, bool and null. For snapshot files and for arguments that carry
+            records (a list of moves, the rows of a survey).
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Parse(System.String)">
+            <summary>Parses JSON text into plain data.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Rows(System.String)">
+            <summary>A JSON array of objects as rows; anything else in the array is skipped.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Rows(System.Object)">
+            <summary>The objects in a parsed array.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.RowsFromArgs(EplanMcp.Scripting.ScriptArgs,System.String,System.String)">
+            <summary>
+            Rows from the argument <paramref name="rowsArg"/> (inline JSON array) or, only when that
+            argument is absent, from the file named by <paramref name="fileArg"/>. Refuses (<see cref="T:EplanMcp.Scripting.Core.ScriptRefusedException"/>) when neither
+            is given, or when <paramref name="rowsArg"/> is given but holds no rows.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.ReadSnapshot(EplanMcp.Scripting.ScriptArgs,System.String,System.String,System.Int32,System.String,System.Boolean)">
+            <summary>
+            The rows of the snapshot file named by argument <paramref name="fileArg"/>, after
+            <see cref="M:EplanMcp.Eplan.Guards.CheckSnapshot(System.Object,System.String,System.Int32,System.String,System.Boolean,System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.Object}}@)"/> accepted it for <paramref name="project"/>. Refuses
+            with the reason otherwise, so a restore never starts from a wrong or foreign file.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.ReadSnapshot(EplanMcp.Scripting.ScriptArgs,System.String,System.String,System.Int32,System.String,System.Boolean,System.Int32@,System.String@)">
+            <summary><see cref="M:EplanMcp.Eplan.PlainJson.ReadSnapshot(EplanMcp.Scripting.ScriptArgs,System.String,System.String,System.Int32,System.String,System.Boolean)"/>, also giving
+            the file's schema and the project it was taken from.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.RequireRows(EplanMcp.Scripting.ScriptArgs,System.String)">
+            <summary>
+            The rows in argument <paramref name="name"/>: a JSON array of objects, or a string holding
+            one. Throws when the argument is missing, is not JSON, or yields no objects, so a mistyped
+            argument never reads as "nothing to do".
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Write(System.String,System.Object)">
+            <summary>Writes <paramref name="value"/> as JSON (UTF-8, no BOM), creating the folder;
+            returns the byte count.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.OutPath(EplanMcp.Scripting.ScriptContext,System.String,System.String)">
+            <summary>The path to write a run's output to: <paramref name="requested"/> when given
+            (relative to the run folder), else <paramref name="defaultName"/> in the run folder. A run
+            that may not write is kept inside its run folder; a writing run never writes into an EPLAN
+            project (*.edb) or onto a .elk/.slk/.sdb file. Throws on a refused path.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Str(System.Collections.Generic.IDictionary{System.String,System.Object},System.String)">
+            <summary>A row value as text ("" when absent).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Num(System.Collections.Generic.IDictionary{System.String,System.Object},System.String)">
+            <summary>A row value as a number (0 when absent or not numeric).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PlainJson.Flag(System.Collections.Generic.IDictionary{System.String,System.Object},System.String)">
+            <summary>A row value as a flag: true, "true" or "1".</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.PropertyReader">
+            <summary>
+            Reading EPLAN properties without the usual traps.
+            <list type="bullet">
+            <item>A property the object does not carry throws (S063109) instead of returning empty, so
+            every read here is guarded.</item>
+            <item>An EMPTY value throws from <c>ToInt()</c> / <c>ToDouble()</c> and similar; check
+            <c>IsEmpty</c> first. These helpers return null for empty.</item>
+            <item><c>PropertyValue</c> converts to string, int and bool through implicit operators.
+            Reflection, <c>Convert.ToString</c> and <c>dynamic</c> do not apply implicit operators, so
+            they give the type name or an ambiguity error; always call <c>ToString()</c> on the value.</item>
+            <item>A user-defined property is reachable only through a project-scoped id:
+            <c>new AnyPropertyId(project, name)</c>.</item>
+            </list>
+            </summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.PropertyReader.SupplementaryField">
+            <summary>FUNC_SUPPLEMENTARYFIELD, indexed 1..1000. Backed by a MultiLangString.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.Text(Eplan.EplApi.DataModel.PropertyValue)">
+            <summary>The value's text, or null when the value is null or empty.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.Read(Eplan.EplApi.DataModel.StorableObject,System.Int32)">
+            <summary>Property <paramref name="id"/> as text; null when empty, absent or unreadable.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.Read(Eplan.EplApi.DataModel.StorableObject,System.Int32,System.Int32)">
+            <summary>Indexed property <paramref name="id"/>[<paramref name="index"/>] as text; null when
+            empty, absent or unreadable.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.TryRead(Eplan.EplApi.DataModel.StorableObject,Eplan.EplApi.DataModel.AnyPropertyId,System.Int32,System.String@)">
+            <summary>Like <see cref="M:EplanMcp.Eplan.PropertyReader.Read(Eplan.EplApi.DataModel.StorableObject,System.Int32,System.Int32)"/>, but reports why a read failed.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.Supplementary(Eplan.EplApi.DataModel.StorableObject,System.Int32)">
+            <summary>Supplementary field <paramref name="index"/> (#20901), RAW (no decoding, no
+            language handling), or null.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.ResolveId(Eplan.EplApi.DataModel.Project,System.String,System.Int32,System.String@)">
+            <summary>
+            A property id from an identifying name (user-defined properties included) or a number.
+            Null with <paramref name="error"/> when neither resolves.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.ReadById(Eplan.EplApi.DataModel.StorableObject,System.Int32,System.Int32)">
+            <summary>
+            Property <paramref name="id"/> read plainly, and when that throws (an indexed property),
+            again at <paramref name="fallbackIndex"/>. Returns
+            {kind:"id", id, index, name, found, value, display, err}.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.ReadByName(Eplan.EplApi.DataModel.StorableObject,Eplan.EplApi.DataModel.Project,System.String)">
+            <summary>
+            Property by identifying name; when the by-name indexer throws, again through the
+            project-scoped id (user-defined properties). Returns
+            {kind:"name", id, index, name, found, value, display, err}.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.Existing(Eplan.EplApi.DataModel.StorableObject)">
+            <summary>Every property the object holds a value for:
+            [{kind:"existing", id, index, name, found, value, display, err}].</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.EveryLanguage(Eplan.EplApi.DataModel.StorableObject,System.Int32,System.Int32)">
+            <summary>
+            The same property read per language. A value that "contains all the languages" reads as
+            one string through ToString() but as separate entries here; returns language -&gt; escaped
+            text, "(not a MultiLangString)", or "ERR: ...".
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.PropertyReader.Escape(System.String)">
+            <summary>Makes separators visible: CR, LF, control characters and the pilcrow become
+            escapes, everything else is unchanged.</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Safe">
+            <summary>
+            Defensive reads. Many EPLAN getters throw instead of returning null (a property an object
+            does not carry, a member a placement type does not support), so a report reads each value on
+            its own and records a failure instead of losing the whole row.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Text(System.Func{System.String})">
+            <summary>The value, or null when the read throws.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Get``1(System.Func{``0},``0)">
+            <summary>The value, or <paramref name="fallback"/> when the read throws.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Maybe``1(System.Func{``0})">
+            <summary>The value, or null when the read throws.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Object``1(System.Func{``0})">
+            <summary>The object, or null when the read throws.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Try(System.Action)">
+            <summary>Runs <paramref name="action"/> and ignores a failure. For best-effort writes
+            whose result is checked by reading back.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.PlainText(System.String)">
+            <summary>
+            A text read through ToString() as the user sees it. EPLAN stores a text with no language
+            as a one-entry MultiLangString, which reads back as "??_??@text;" (or "de_DE@text;"):
+            the language prefix and the closing ';' go. A text with several languages, and any text
+            without such a prefix, comes back unchanged. Null reads as "".
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Error(System.Exception)">
+            <summary>"ExceptionType: message", the form every report uses.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Field(System.Collections.Generic.Dictionary{System.String,System.Object},System.Collections.Generic.List{System.String},System.String,System.Func{System.Object})">
+            <summary>Reads into <paramref name="row"/>[<paramref name="key"/>]; on failure stores null and
+            appends "key: error" to <paramref name="errors"/>.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.Join(System.Collections.Generic.List{System.String})">
+            <summary>Joins collected per-field errors, or null when there were none.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Safe.RequireWrite(EplanMcp.Scripting.ScriptContext)">
+            <summary>
+            Throws unless the run may change the project now: it passed the write gate and is not a
+            dry run. The script safety check cannot see inside this library, so every helper that
+            writes calls this (or <see cref="M:EplanMcp.Scripting.ScriptContext.Lock``1(``0)"/>) before its first change.
+            </summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.Selection">
+            <summary>Reading the editor (GED) selection and the page-navigator selection.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Selection.Read">
+            <summary>
+            The current selection: {project, selection, selection_count, selection_recursive,
+            selection_recursive_count, pages, page_count, currently_edited, is_page_selected}, plus
+            "*_err" keys for parts that could not be read. Entries are <see cref="M:EplanMcp.Eplan.Describe.Storable(Eplan.EplApi.DataModel.StorableObject)"/>
+            rows; pages are {name, identifying_name, page_type, handle}.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.Selection.SelectedPageNames(System.Collections.Generic.Dictionary{System.String,System.Object})">
+            <summary>The names (Name and IdentifyingName) of the pages in a <see cref="M:EplanMcp.Eplan.Selection.Read"/> result.</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.SymbolLibraries">
+            <summary>Reading symbol libraries through the MasterData API (opened read-only, always closed).</summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.SymbolLibraries.PropertyArrangementSets">
+            <summary>SYMB_PROPERTYINSTANCESET: the named property-arrangement sets registered on a
+            symbol, indexed 1..64.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.SymbolLibraries.ResolvePath(System.String,System.String@)">
+            <summary>
+            The .slk path of a library given by registered NAME or by path. A name is looked up in
+            the master data system entries (which may hold bare file names), then beside any rooted
+            entry, then in the symbols folder. <paramref name="rawEntry"/> is the entry that matched.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.SymbolLibraries.Inspect(System.String,System.String,System.String,System.Int32)">
+            <summary>
+            Inspects a library. <paramref name="mode"/>:
+            "symbols" (every symbol: name, id, version, variants),
+            "variant" (one variant of <paramref name="symbol"/>: connection points, graphic element
+            and property placement counts), or "arrangements" (the symbol's property-arrangement
+            schemas and its registered arrangement names, #16050).
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.SymbolLibraries.FindSymbol(Eplan.EplApi.MasterData.MDSymbolLibrary,System.String)">
+            <summary>The symbol named <paramref name="name"/> (case-insensitive), or null.</summary>
+        </member>
+        <member name="T:EplanMcp.Eplan.TextPlacements">
+            <summary>
+            The texts on a page (free texts and the property texts of symbol references) with their
+            size and alignment-box settings, and checked writes to one of them.
+            <para>A text is addressed by a handle that <see cref="M:EplanMcp.Eplan.TextPlacements.List(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Page,System.String,System.Boolean)"/> returns: a free text by its own
+            identifier (<c>ToStringIdentifier()</c>, the handle the live tools use), a property text by
+            <c>"&lt;owner handle&gt;#&lt;position&gt;:&lt;property id&gt;"</c>. A property text of a symbol
+            that shows its variant's placements is the same object on every instance, so it has no
+            identity of its own; the owner part makes it unique, and the property id makes a handle
+            that no longer fits (the owner's texts changed) fail instead of hitting another text.</para>
+            <para>Every write is judged by reading the value back, never by the absence of an
+            exception.</para>
+            </summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.TextPlacements.FromLayer">
+            <summary>EPLAN's "take the value from the layer" sentinel (height, rotation, colour...).</summary>
+        </member>
+        <member name="F:EplanMcp.Eplan.TextPlacements.FontSizeProperty">
+            <summary>The font size property; it can differ from <see cref="P:Eplan.EplApi.DataModel.Graphics.TextBase.Height"/>.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.Id(Eplan.EplApi.DataModel.StorableObject)">
+            <summary>The handle of any storable object, as the live tools report it; null when unreadable.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.PropertyHandle(Eplan.EplApi.DataModel.SymbolReference,System.Int32,Eplan.EplApi.DataModel.Graphics.PropertyPlacement)">
+            <summary>The handle of the property text at <paramref name="position"/> of <paramref name="owner"/>.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.List(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Page,System.String,System.Boolean)">
+            <summary>Every symbol reference on the page (optionally only those whose symbol name
+            starts with <paramref name="symbolPrefix"/>) with its property texts, and when
+            <paramref name="includeFreeTexts"/> the free texts.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.DescribeSymbolReference(Eplan.EplApi.DataModel.SymbolReference)">
+            <summary>
+            One symbol reference and its property texts. shared_placements = true means the instance
+            shows its VARIANT's property placements, so a write may reach every other instance of
+            that variant.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.DescribeText(Eplan.EplApi.DataModel.Graphics.TextBase)">
+            <summary>Height and font size, alignment-box flags and size, location, spacing and
+            rotation of one text, plus box_fit_ready: whether EPLAN can shrink the text into its box
+            (box on, fixed width, fixed height, fitting permitted).</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.Resolve(Eplan.EplApi.DataModel.Page,System.String,Eplan.EplApi.DataModel.SymbolReference@,System.String@)">
+            <summary>
+            The text a handle from <see cref="M:EplanMcp.Eplan.TextPlacements.List(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Page,System.String,System.Boolean)"/> names, searched on <paramref name="page"/> only
+            (a handle from another page never resolves). <paramref name="owner"/> is the symbol
+            reference of a property text, null for a free text. Null with the reason when the handle
+            does not resolve.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.SharedRefusal(Eplan.EplApi.DataModel.SymbolReference,System.Boolean)">
+            <summary>Null when the text may be written; otherwise why not. A property text of a
+            symbol that shows its variant's placements is shared by every instance of the variant.</summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.SharedHeightRefusal(Eplan.EplApi.DataModel.SymbolReference)">
+            <summary>
+            Null unless the text is a property text shown from its symbol VARIANT (not local): EPLAN
+            keeps that placement in the variant and refuses both the TextBase.Height setter and the
+            font size property ("The database is write-protected", measured on EPLAN 2027). The API
+            offers no way to set a variant placement's height, only to make one instance local
+            (SymbolReference.SwitchLocalPropertyPlacements), which is a different change.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.SetHeight(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Graphics.TextBase,Eplan.EplApi.DataModel.SymbolReference,System.Nullable{System.Double},System.Nullable{System.Double},System.String,System.Boolean)">
+            <summary>
+            Writes a height to the text (<paramref name="target"/> "height": TextBase.Height;
+            "font_size": the font size property), either <paramref name="height"/> or the current
+            height times <paramref name="factor"/>, and reads both back. A dry run returns the plan.
+            </summary>
+        </member>
+        <member name="M:EplanMcp.Eplan.TextPlacements.SetBox(EplanMcp.Scripting.ScriptContext,Eplan.EplApi.DataModel.Graphics.TextBase,Eplan.EplApi.DataModel.SymbolReference,EplanMcp.Scripting.ScriptArgs,System.Boolean)">
+            <summary>
+            Writes the alignment-box settings present in <paramref name="args"/> (has_box,
+            box_fixed_width, box_fixed_height, fitting_permitted, never_hyphenate, remove_breaks,
+            box_width, box_height), each read back on its own:
+            {changes: [{field, before, requested, after, sticks, error?}], not_stuck: [fields]}. A dry
+            run lists before and requested only.
+            </summary>
+        </member>
+    </members>
+</doc>

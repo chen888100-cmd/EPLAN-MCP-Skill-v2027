@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "eplan": {
+      "command": "D:\\Tools\\EPLAN-MCP-Skill-v2027.1.0\\mcp\\eplan-mcp\\python\\.venv\\Scripts\\python.exe",
+      "args": [
+        "D:\\Tools\\EPLAN-MCP-Skill-v2027.1.0\\mcp\\eplan-mcp\\python\\mcp_server\\server.py"
+      ],
+      "env": {
+        "EPLAN_PLATFORM_ROOT": "C:\\Program Files\\EPLAN\\Platform",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUNBUFFERED": "1",
+        "MCP_MODE": "discovery"
+      }
+    }
+  }
+}

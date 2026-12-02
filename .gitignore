@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.tmp
+*.temp
+~$*
+generated_configs/
+mcp/eplan-mcp/python/mcp_server/logs/
+mcp/eplan-mcp/python/mcp_server/scripts/generated/
+mcp/eplan-mcp/python/mcp_server/scripts/results/
+mcp/eplan-mcp/dotnet/**/bin/
+mcp/eplan-mcp/dotnet/**/obj/

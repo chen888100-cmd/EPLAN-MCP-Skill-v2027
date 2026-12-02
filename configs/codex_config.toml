@@ -1,0 +1,9 @@
+[mcp_servers.eplan]
+command = "D:\\Tools\\EPLAN-MCP-Skill-v2027.1.0\\mcp\\eplan-mcp\\python\\.venv\\Scripts\\python.exe"
+args = ["D:\\Tools\\EPLAN-MCP-Skill-v2027.1.0\\mcp\\eplan-mcp\\python\\mcp_server\\server.py"]
+
+[mcp_servers.eplan.env]
+EPLAN_PLATFORM_ROOT = "C:\\Program Files\\EPLAN\\Platform"
+MCP_MODE = "discovery"
+PYTHONIOENCODING = "utf-8"
+PYTHONUNBUFFERED = "1"

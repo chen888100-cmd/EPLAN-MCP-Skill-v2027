@@ -1,0 +1,16 @@
+# DeepSeek Harness (dsh) 配置文件: %USERPROFILE%\.dsh\profiles\<name>\cordis.patch.yml
+# 技能目录请拷贝至: %USERPROFILE%\.dsh\skills\eplan-engineering 或 %USERPROFILE%\.agents\skills\eplan-engineering
+- insert:
+    - id: mcp-eplan
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: eplan
+        transport: stdio
+        command: 'D:\Tools\EPLAN-MCP-Skill-v2027.1.0\mcp\eplan-mcp\python\.venv\Scripts\python.exe'
+        args:
+          - 'D:\Tools\EPLAN-MCP-Skill-v2027.1.0\mcp\eplan-mcp\python\mcp_server\server.py'
+        env:
+          EPLAN_PLATFORM_ROOT: 'C:\Program Files\EPLAN\Platform'
+          MCP_MODE: discovery
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: '1'

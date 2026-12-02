@@ -1,0 +1,27 @@
+{
+  "projectRoot": null,
+  "eplanVersion": "auto",
+  "eplanPlatformBin": null,
+  "eplanVariantBin": null,
+  "eplanDataRoot": null,
+  "companySubdir": null,
+  "masterDataDirs": {
+    "parts": null,
+    "macros": null,
+    "forms": null,
+    "frames": null,
+    "projects": null,
+    "symbols": null
+  },
+  "dotnetCompiler": "auto",
+  "partsDatabase": null,
+  "portalRegion": "cn",
+  "caBundle": null,
+  "bridgeRoot": null,
+  "managedDir": null,
+  "brandAliases": {
+    "Siemens": "SIE",
+    "Schneider Electric": "SE",
+    "Phoenix Contact": "PXC"
+  }
+}
