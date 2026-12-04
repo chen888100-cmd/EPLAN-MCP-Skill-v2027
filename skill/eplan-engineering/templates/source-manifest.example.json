@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "sourceDocument": {
+    "id": "LINE01-LEGACY",
+    "fileName": "sample-legacy-layout.pdf",
+    "revision": "B",
+    "pageCount": 8,
+    "description": "虚构的旧图清单结构示例。页号为源文档中从 1 起算的顺序。"
+  },
+  "sourcePages": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+  ],
+  "sourcePageTitles": {
+    "S01": "机械与线缆总览",
+    "S02": "交流总进线与远程馈电",
+    "S03": "控制与维护供电",
+    "S04": "压装与输送驱动",
+    "S05": "控制器和网段",
+    "S06": "现场 I/O 与阀岛",
+    "S07": "急停与操作站",
+    "S08": "安装板及门板"
+  },
+  "blocks": [
+    {
+      "id": "mechanical-layout",
+      "sourcePage": "S01",
+      "title": "机械布局",
+      "targetPages": [
+        "=LINE01+c01/1"
+      ],
+      "kind": "mechanicalDrawing"
+    },
+    {
+      "id": "equipment-routing",
+      "sourcePage": "S01",
+      "title": "八组设备与动力、控制及通讯走线",
+      "targetPages": [
+        "=LINE01+c01/2"
+      ],
+      "kind": "mechanicalDrawing"
+    },
+    {
+      "id": "main-infeed",
+      "sourcePage": "S02",
+      "title": "三相总进线",
+      "targetPages": [
+        "=LINE01+c01/10",
+        "=LINE01+c01/11"
+      ]
+    },
+    {
+      "id": "remote-infeeds",
+      "sourcePage": "S02",
+      "title": "多路远程箱馈电",
+      "targetPages": [
+        "=LINE01+c01/12"
+      ]
+    },
+    {
+      "id": "control-power",
+      "sourcePage": "S03",
+      "title": "交流双极保护、开关电源与 24 V 双梳配电",
+      "targetPages": [
+        "=LINE01+c01/20"
+      ],
+      "requiredDeviceTags": [
+        "=LINE01+c01-20QF2"
+      ]
+    },
+    {
+      "id": "service-ac",
+      "sourcePage": "S03",
+      "title": "220 V 辅助配电",
+      "targetPages": [
+        "=LINE01+c01/30"
+      ]
+    },
+    {
+      "id": "press-servo",
+      "sourcePage": "S04",
+      "title": "单相伺服、独立抱闸电源、双束线与 STO",
+      "targetPages": [
+        "=LINE01+c01/50"
+      ],
+      "kind": "driveAxis",
+      "requiredDeviceTags": [
+        "=LINE01+c01-50SD1"
+      ],
+      "pendingProperties": [
+        "核对成品编码器线束订货号并回读两端针脚。"
+      ]
+    },
+    {
+      "id": "conveyor-vfd",
+      "sourcePage": "S04",
+      "title": "输送变频回路",
+      "targetPages": [
+        "=LINE01+c01/60"
+      ],
+      "kind": "driveAxis",
+      "requiredDeviceTags": [
+        "=LINE01+c01-60UF1"
+      ]
+    },
+    {
+      "id": "ip-network",
+      "sourcePage": "S05",
+      "title": "PLC 通讯及 IP 表",
+      "targetPages": [
+        "=LINE01+c01/100"
+      ]
+    },
+    {
+      "id": "switch-network",
+      "sourcePage": "S05",
+      "title": "XB008 八口双侧网络与现场电缆",
+      "targetPages": [
+        "=LINE01+c01/105"
+      ],
+      "requiredDeviceTags": [
+        "=LINE01+c01-105SW1"
+      ]
+    },
+    {
+      "id": "plc-io",
+      "sourcePage": "S06",
+      "title": "SMART 集中 I/O、按钮与三线传感器",
+      "targetPages": [
+        "=LINE01+c01/150"
+      ],
+      "kind": "ioStation",
+      "requiredDeviceTags": [
+        "=LINE01+c01-150IO1"
+      ]
+    },
+    {
+      "id": "valve-bank",
+      "sourcePage": "S06",
+      "title": "四组继电器与两芯电磁阀电缆",
+      "targetPages": [
+        "=LINE01+c01/200"
+      ],
+      "kind": "valveGroup",
+      "requiredDeviceTags": [
+        "=LINE01+f02-200YV1",
+        "=LINE01+f02-200YV2",
+        "=LINE01+f02-200YV3",
+        "=LINE01+f02-200YV4"
+      ]
+    },
+    {
+      "id": "estop",
+      "sourcePage": "S07",
+      "title": "双通道急停、复位与双路 STO",
+      "targetPages": [
+        "=LINE01+c01/600"
+      ],
+      "pendingProperties": [
+        "核对现场启动互锁、执行机构停机时间及整机安全验收。"
+      ]
+    },
+    {
+      "id": "operator-supply",
+      "sourcePage": "S07",
+      "title": "HMI 操作站",
+      "targetPages": [
+        "=LINE01+c01/700"
+      ]
+    },
+    {
+      "id": "mounting-plate",
+      "sourcePage": "S08",
+      "title": "分层安装板、线槽、扩展预留与四列清单",
+      "targetPages": [
+        "=LINE01+c01/800"
+      ],
+      "pendingProperties": [
+        "实际装配时核对伺服接插件净空和组合端子排变体。"
+      ],
+      "requiredDeviceTags": [
+        "=LINE01+c01-20QF2",
+        "=LINE01+c01-50QF1",
+        "=LINE01+c01-50QF2",
+        "=LINE01+c01-11XE1"
+      ]
+    },
+    {
+      "id": "door-cutouts",
+      "sourcePage": "S08",
+      "title": "HMI 与三处操作件柜门开孔",
+      "targetPages": [
+        "=LINE01+c01/805"
+      ],
+      "kind": "mechanicalDrawing"
+    }
+  ]
+}

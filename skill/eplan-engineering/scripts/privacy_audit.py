@@ -13,6 +13,8 @@ import re
 import subprocess
 import unicodedata
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
+from zlib import crc32
 
 if __package__:
     from ._common import configure_stdio
@@ -54,6 +56,12 @@ PREBUILT = {
         "MergeOperations.dll", "BackupActionOperations.dll",
     }),
 }
+REFERENCE_PREVIEW = re.compile(r"examples/r05-reference/page-(?:002|010|020|050|105|150|200|600|800)\.png")
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+MAX_PREVIEW_SIZE = 512 * 1024
+PUBLIC_FRAME = "templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1"
+PUBLIC_PANEL_FORM = "templates/forms/STANDARD_PANEL_4COL.f18"
+
 TEXT_SUFFIXES = {
     ".md", ".py", ".txt", ".json", ".yaml", ".yml", ".xml", ".toml", ".ini", ".csv", ".ps1", ".cs",
     ".csproj", ".props", ".targets", ".config", ".sha256", ".cmd", ".bat", ".sh", ".html",
@@ -74,6 +82,45 @@ LINK_DEFINITION = re.compile(r"^ {0,3}\[[^][]+\]:[ \t]*(.*)$")
 DEFINITION_TARGET = re.compile(r"^\s*(<[^>\n]+>|\S+)")
 HTML_LINK = re.compile(r"""<(?:a|img)\b[^>]*\s(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
 HTML_ANCHOR = re.compile(r"""<\w+\b[^>]*\b(?:id|name)=["']([^"']+)["']""", re.IGNORECASE)
+
+
+def validate_public_frame(content):
+    if content is None or re.search(r"<!DOCTYPE|<!ENTITY", content, re.IGNORECASE):
+        raise ValueError("Expected a standalone native plot-frame XML asset")
+    root = ElementTree.fromstring(content)
+    name = "STANDARD_IEC_A4_LANDSCAPE"
+    frame = root.find("O21")
+    if (root.tag != "EplanPxfRoot" or root.get("Type") != "Frame" or root.get("Name") != name
+            or root.get("Source") or root.get("SourceProject")
+            or frame is None or frame.get("A902") != name):
+        raise ValueError("The public plot frame has unexpected identity or source metadata")
+
+
+def validate_public_panel_form(content: str | None) -> ElementTree.Element:
+    if content is None or re.search(r"<!DOCTYPE|<!ENTITY|<\?(?!xml\s)", content, re.IGNORECASE):
+        raise ValueError("Expected a standalone native panel-form XML asset")
+    root = ElementTree.fromstring(content)
+    name = "STANDARD_PANEL_4COL"
+    if (root.tag != "EplanPxfRoot" or root.get("Type") != "Form" or root.get("Name") != name
+            or any(root.get(key) != "" for key in ("Source", "SourceProject", "Description"))
+            or len(root) != 1 or root[0].tag != "O51"):
+        raise ValueError("The public panel form has unexpected identity or source metadata")
+    form = root[0]
+    settings = form.findall("P11")
+    placeholders = [(field.get("A941"), field.get("A943"), field.get("A942"))
+                    for field in form.findall("O52")]
+    if (form.get("A902") != name or form.get("A901") != "29" or len(settings) != 1
+            or settings[0].get("P18061") != "4"
+            or any(settings[0].get(key) != "EPL" for key in ("P14020", "P14022"))
+            or placeholders != [("20450", "20000", "0"), ("20008", "20063", "0"),
+                                ("20011", "20063", "0"), ("22002", "117", "0")]
+            or any(node.tag not in {"P11", "O30", "O31", "O52", "O53", "O128"} for node in form)
+            or any([child.tag for child in node] != (["S54x505"] if node.tag in {"O30", "O52", "O53"} else [])
+                   for node in form)
+            or any(len(node) for node in form.iter("S54x505"))
+            or any((node.text or "").strip() or (node.tail or "").strip() for node in root.iter())):
+        raise ValueError("The public panel form must contain the four native enclosure-legend columns")
+    return root
 
 
 def scan_text(path: Path) -> str | None:
@@ -293,6 +340,39 @@ def git_ignored_files(root: Path) -> set[str]:
     return {os.fsdecode(path) for path in result.stdout.split(b"\0") if path}
 
 
+def validate_reference_preview(path: Path) -> None:
+    """Admit reviewed page rasters with no PNG text, profiles, or embedded files."""
+    with path.open("rb") as handle:
+        image = handle.read(MAX_PREVIEW_SIZE + 1)
+    if len(image) > MAX_PREVIEW_SIZE or not image.startswith(PNG_SIGNATURE):
+        raise ValueError("Expected a PNG preview no larger than 512 KiB")
+    offset = len(PNG_SIGNATURE)
+    seen_data = False
+    while offset + 12 <= len(image):
+        length = int.from_bytes(image[offset:offset + 4], "big")
+        tag_start = offset + 4
+        tag = image[tag_start:tag_start + 4]
+        data_end = offset + 8 + length
+        if data_end + 4 > len(image):
+            break
+        crc = int.from_bytes(image[data_end:data_end + 4], "big")
+        if crc32(image[tag_start:data_end]) != crc:
+            raise ValueError("Invalid PNG chunk checksum")
+        first = offset == len(PNG_SIGNATURE)
+        offset = data_end + 4
+        if first:
+            if tag != b"IHDR" or length != 13:
+                break
+            continue
+        if tag == b"IDAT":
+            seen_data = seen_data or length > 0
+        elif tag == b"IEND" and length == 0 and offset == len(image) and seen_data:
+            return
+        elif tag != b"pHYs" or length != 9 or seen_data:
+            raise ValueError("Unexpected PNG chunk in a public reference preview")
+    raise ValueError("Incomplete PNG preview")
+
+
 def audit(root: Path, extra_terms=(), *, respect_gitignore: bool = False) -> dict:
     root = root.resolve()
     ignored_files = git_ignored_files(root) if respect_gitignore else set()
@@ -342,7 +422,18 @@ def audit(root: Path, extra_terms=(), *, respect_gitignore: bool = False) -> dic
                 if name in folders:
                     folders.remove(name)
                 continue
-            if path.suffix.lower() in BLOCKED and path not in permitted_binaries:
+            if name in files and REFERENCE_PREVIEW.fullmatch(shown):
+                files_checked += 1
+                binaries_checked += 1
+                try:
+                    validate_reference_preview(path)
+                    entries.add(shown)
+                except (OSError, ValueError) as error:
+                    findings.append({"path": shown, "kind": "invalid-reference-preview", "reason": str(error)})
+                continue
+            if path.suffix.lower() in BLOCKED and path not in permitted_binaries and not (
+                name in files and shown in {PUBLIC_FRAME, PUBLIC_PANEL_FORM}
+            ):
                 findings.append({"path": shown, "kind": "blocked-file"})
                 if name in folders:
                     folders.remove(name)
@@ -361,7 +452,15 @@ def audit(root: Path, extra_terms=(), *, respect_gitignore: bool = False) -> dic
                 continue
             try:
                 content = scan_text(path)
-            except (OSError, ValueError) as error:
+                if shown == PUBLIC_FRAME:
+                    validate_public_frame(content)
+                elif shown == PUBLIC_PANEL_FORM:
+                    form = validate_public_panel_form(content)
+                    # XML character references can hide sensitive strings from the raw scan.
+                    for kind, pattern in patterns.items():
+                        if any(pattern.search(value) for node in form.iter() for value in node.attrib.values()):
+                            findings.append({"path": shown, "kind": kind, "reason": "panel form XML attribute"})
+            except (OSError, ValueError, ElementTree.ParseError) as error:
                 findings.append({"path": shown, "kind": "unreadable", "reason": str(error)})
                 continue
             if content is None:

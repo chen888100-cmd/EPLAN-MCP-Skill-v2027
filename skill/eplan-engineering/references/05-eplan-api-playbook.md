@@ -9,6 +9,21 @@
 
 ---
 
+## 声明式生成与 EplanSchematicDsl
+
+无旧工程时，用 `create-seed --from-eplan-base` 或可用的 `.zw9` 基础模板创建隔离工程，传 `--frame templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1 --apply-frame`、`--forms templates/forms/STANDARD_PANEL_4COL.f18`，按需传 `--author` 和 `--company`。空部件库环境中先向该工程运行 `sync-articles`，将公版器件的毫米尺寸、类型号、订货号和详细 `RT=6` `.ema` 写入 `project.Articles`。`generate-pages` 也会自动补齐已有公版记录中的缺项。用 `verify-panel-form` 核对 `/800` 的四列形式，并在原生回读和 PDF 核对第 4 列“类型号”的实际值。[基础模板冷启动](04-native-workflow-and-qa.md)
+
+对标准页先用 `compile_intake_to_spec.py --layout-mode auto` 生成审定规格，再运行 `generate-pages`。复杂非标电路用 `EplanSchematicDsl` 编写 C# 项目构建器。先核对目标构建的帮助和 `examples/r05-builder-example.cs`，再按 `EplanApiLauncher.exe run-builder` 的参数合同传入隔离授权工程副本和构建器。若已安装的启动器仍来自早期版本，先从含该命令源码的版本运行 `setup.ps1 -Rebuild`，再确认帮助输出。与 `templates/project-spec.r05-reference.json` 同步核对页身份、输入、原生符号变体、实测针脚和回路端点。复现顺序和多页验收基准见 `examples/r05-reference/README.md`。
+
+~~~powershell
+EplanApiLauncher.exe --help
+EplanApiLauncher.exe probe-geometry working.elk geometry.json
+EplanApiLauncher.exe verify-all working.elk verification
+python scripts/release_gate.py --project working.elk --plan project-spec.json --launcher runtime/local-bin/EplanApiLauncher.exe --output-dir review --delivery-mode design-review --eplan-check eplan-check.json --source-manifest source-manifest.json
+~~~
+
+构建器按页依次建立原生对象、实际连接及跨页中断点，再独立回读。批量前在代表页验证解析、授权副本身份、实际连通和几何，记录修正并扩展全部目标页。两条路径均以 `release_gate.py` 为最终入口，全面核对规划页、原厂检查、原生报表和可交互 PDF。[原生工作流及验收](04-native-workflow-and-qa.md)
+
 ## 一、原生束线融合画法（`StrandConnector`，`COST` + `TST` + `TS` + `CABDL`）
 
 成品航插和多针预制线束可将中段画成一股粗黑束线，两端标明一一对应的 `接头序号:信号`。伺服带抱闸动力线、伺服编码器线和电液伺服编码器线的每根实连芯都应保持原生导通并进入自动报表。
@@ -62,7 +77,40 @@ python scripts/normalize_2d_macro.py --from-template clean.ema --width 45 --heig
 
 `render-dxf` 的缩放和偏移作用于模型空间毫米坐标，默认为 1:1 与零偏移。新增页使用完整原生页名，写入前默认归档。已有验证回退点时可显式使用 `--no-backup`。生成后比较落图统计和真实几何。
 
-宏规格使用 `schemaVersion: 1`、`widthMm`、`heightMm`、`label` 和可选的 `variant`、`ports`。可直接使用公版目录单个结果的 `dimensionsMm` 和 `orderNumber`。端子、指示灯和 RJ45 的实际几何可用 `kind`、`x`、`y`、`width`、`height`、`label` 记录。原生输出在临时工程内绘制并按 RT=6 重开核对包围盒。离线工具清理笔型、项目来源、宏框和已失效的图像。派生输出应再核对真实安装与开孔尺寸，遇到尚未识别的图元类型会报告并停止派生。[宏质检及派生](../scripts/normalize_2d_macro.py)
+宏规格使用 `schemaVersion: 1`、`widthMm`、`heightMm`、`label` 和可选的 `variant`、`ports`。可直接使用公版目录单个结果的 `dimensionsMm` 和 `orderNumber`。端子、指示灯和 RJ45 的实际几何可用 `kind`、`x`、`y`、`widthMm`、`heightMm`、`label` 记录。原生输出在临时工程内绘制并按 RT=6 重开核对包围盒。离线工具清理笔型、项目来源、宏框和已失效的图像。派生输出应再核对真实安装与开孔尺寸，遇到尚未识别的图元类型会报告并停止派生。[宏质检及派生](../scripts/normalize_2d_macro.py)
+
+### C# 原生构建器
+
+~~~powershell
+EplanApiLauncher.exe run-builder examples/r05-builder-example.cs working.elk builder-report.json
+~~~
+
+构建器用 C# 5 编写，在公开类型上提供唯一的 `public static void Build(Project project, string args)`。
+自定义参数由最后的 `--args VALUE` 传入。阀岛示例接受种子已嵌入的图框名，缺省为 `FN1_002`。编译错误返回 2，报告含文件、行列和诊断代码。
+运行成功后用 `inspect` 独立复核保存的器件、端点与电缆芯线。
+
+### 细节宏回退
+
+详细宏的 `label` 用于宏说明，2D 本体保留核实的工业细节、端口标识和外形。自动安装板以原生 `20450` 项号对应四列清单。
+
+缺精确原厂 RT=6 宏时，从实际图纸、已验证尺寸和特征生成详细原生宏。先查看当前 CLI 帮助确认 `--style` 可用，再在已授权的独立种子内运行。
+
+~~~powershell
+EplanApiLauncher.exe create-2d-macro seed.elk macro-spec.json device.ema macro-report.json --style detailed --category switch
+python scripts/normalize_2d_macro.py --check device.ema
+~~~
+
+在规格中提供机身外轮廓、端口坐标和方向、已知安装孔、导轨、铭牌等特征。只录入已验证的几何。重开宏并回读 1:1 毫米包围盒与 RT=6 变体，再于原生安装板复核放置锚点、比例、线宽及清单绑定。DXF 可用于 `/1` 机械底图和 `/805` 柜门机械几何。电路和网络页保留原生连接、设备与跨页引用。
+
+### 交换机原理图面板宏
+
+缺少 Data Portal 交换机原理图宏时，用隔离的种子和已核实的毫米尺寸、端口及编号在本机生成 `RT=1` 工业 2D 交换机面板宏。
+
+~~~powershell
+EplanApiLauncher.exe create-2d-macro seed.elk switch-spec.json switch-schematic.ema switch-report.json --representation schematic --category switch
+~~~
+
+从 `switch-report.json` 取输出的 `switchPortAnchors`，直接填入 `AutoNetwork` 页规格。将生成的 `.ema` 用于该页的交换机图形，生成后回读端口位置与实际连接。`/800` 安装板使用同器件相应的详细 `RT=6` 宏。
 
 ### 2.1 24V 开关电源分配页（一页一电源、从上往下、正负极零交叉）
 
@@ -126,8 +174,6 @@ python scripts/normalize_2d_macro.py --from-template clean.ema --width 45 --heig
      - 电磁阀单列回路（上端子 `y=196` → 阀线圈 `y=150` → 下端子 `y=108`，中间被现场 `LocationBox` `y=124..178` 包裹）须在上下两端点全部放完后调用 `ValveCable`：在上段柜内侧（`yTop=186`，框外）建主 `CABDL`（`isMain=true`、`FUNC_CABLETYPE="RVVP 3×0.5"`（示例值，适用于经项目校核的三芯屏蔽控制缆，采购规格变化时同步替换）、`FUNC_CABLELENGTH`、`FUNC_CABLEWIRECOUNT="3"`、芯 `"1"`，标签右偏 `x+4.2` 避开红芯号 `1` 且列 8 不碰右框），在下段柜内侧（`yBot=116`，框外）建同名副段 `CABDL`（`isMain=false`、`ClearProps` 隐藏重标、芯 `"2"`）。双段均位于 `LocationBox` 外保持柜内 DT，确保 `dupMainCables=0`、每阀 `connCount=2`、100% 进电缆总表；
      - 当电缆导线同时挂有 `WN` 线号点（如出柜回线 `0V020101`、模拟量 `51-07` 或交流 `N/PE`）时，二次 `Generate().Connections()` 会把 `WN` 的颜色 `"BU"`/`"LBU"`/`"GNYE"` 覆盖到电缆芯上！必须在建电缆芯 `CDP/CDPNG` 时同步登记 `CableCoreMap.Add((cp, core))`，在 `ApplyWireColorsPost()` 最前端先恢复每枚登记 `CDP` 的 `CDP_CON_WIRENUMBER` 与 `CONNECTION_WIRENUMBER`，再优先挑选无 `CDP_CON_DESIGNATION` 的纯电缆芯 `CDP` 并回写到 `c.Properties.CONNECTION_WIRENUMBER` 及该连接全部 `CDP` 上，确保阀缆稳显 `['1','2']`、模拟量稳显 `['1','2']`、风机稳显 `['L','N','PE']` 而图面零残留 `"BU"`！
    - **伺服菊花链跳线按 `/800` 安装板实尺区分长度**：同排紧邻驱动器之间用 `0.3 m` 超六类双屏蔽成品跳线（T568B）；跨排/跨导轨级联（如 `c01` 上下排 `AX05→AX06` `-70W3`）须识别为跨排链路并标注手工超柔 CAT6（`~1.0 m`），不可一刀切按 `0.3 m` 统计。
-   - **面对面引脚严禁同行直放行内 `BP#4` + 只读走廊与中断点审计**：相邻变频器等面对面引脚处在同一 `Y` 坐标时，同行直放行内 `BP#4` 无法阻断水平自动连线并导致相邻器件横向串电，必须先在引脚外侧放 90° 转角（`SPECIAL/CO#0` 或 `SPECIAL/CO#1`）隔断再引出断点；大量布线前可用 [corridor_inspect.cs](../runtime/eplan-mcp-scripts/corridor_inspect.cs) 抓取走廊图元坐标，生成连接后可用 [interruption_audit.cs](../runtime/eplan-mcp-scripts/interruption_audit.cs) 校验零奇数非星形组、零落单断点及 `BP#0`/`BP#4` 页边安全边距。
-   - **EPLAN 2027 C# API 常见成员踩坑**：读取放置符号名需访问 `sr.SymbolVariant?.Parent?.Name` 与 `sr.SymbolVariant?.VariantNr`（不可用 `SymbolName`/`Name`）；遍历子属性放置需用 `placement.PropertyPlacements`（`PropertyPlacement`），读取图形文本显示内容使用 `TextBase.GetDisplayString()`；读取中断点关联参考优先通过原生属性编号 `24300`/`24301` 读取。
 10. **整页居中、90° 竖排防挤压与可读性全检门禁**：
     - **整页视觉居中与四周边距自动校验**：在 PyMuPDF 验收脚本中按实际内框位置和 `drawingFrame.innerBoxMm` 统计全部路径与文字的联合包围盒，计算 `L/R/T/B` 边距和 `dX/dY`。原则上全图目标 `|dX| ≤ 8 mm`、`|dY| ≤ 10 mm`，常规页四周边距 `≥ 8 mm`、满页密集伺服/I/O 页 `≥ 6 mm`。重点核对电源、阀、远程站、急停、HMI 和横式安装板的偏移和顶边。
     - **长中断点/功能文本/部件号横向受限时优先 90° 竖排**：跨页控制/I/O/模拟量信号中断点采用 **`原页码代号_工程信号名`**（如 `150IO1P9_ES600_RUN`、`155DO1P16_ES600_RST`、`160AI1P6_AO_PRESS`）；在密集引脚列（如 16 路 `QT16`、模拟量双通道、密集继电器/断路器列）横向放不下时，对中断点名、功能文本或部件号显式设 `90°` 竖排沿竖直导线侧展示，保持正常清晰字号，不缩成微缩字也不挤压邻列。

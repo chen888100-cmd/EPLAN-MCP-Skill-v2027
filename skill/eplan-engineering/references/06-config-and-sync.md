@@ -7,6 +7,56 @@ python "$skillRoot/scripts/preflight_env.py" --eplan-version auto
 python "$skillRoot/scripts/inspect_intake.py" --workbook engineering-intake.xlsx --strict
 ~~~
 
+## 三端安装与本机配置
+
+将同一份经过审核的发布文件解压或克隆到新电脑，在技能源目录的 PowerShell 里运行 [install-skill.ps1](../install-skill.ps1)。`-RunSetup` 需要 Python 3.10+，用于生成本机配置、探测 EPLAN 2025/2026/2027 并在匹配时准备 CLI 和 Python 依赖。静态探测使用本机注册表及安装目录。未找到匹配的 Platform 和产品时，仍安装技能并保留可用的默认 R05 配置，摘要中的 `setupStatus` 为 `skipped-no-matching-eplan`。
+
+| 客户端 | `-Clients` | 默认技能目录 |
+| --- | --- | --- |
+| GPT (Codex) | `codex` | <code>~/&#46;codex/skills/eplan-engineering</code>，也读取 `CODEX_HOME` |
+| Claude Code | `claude` | <code>~/&#46;claude/skills/eplan-engineering</code>，也读取 `CLAUDE_CONFIG_DIR` |
+| Gemini (Antigravity) | `gemini` | <code>~/&#46;gemini/config/skills/eplan-engineering</code> |
+
+客户端使用其他目录时，用 `-TargetDir` 指定最终技能目录。Gemini CLI 的用户级目录通常为 <code>~/&#46;gemini/skills/eplan-engineering</code>。安装完成后在客户端新开会话，确认发现 `eplan-engineering`。[Codex](https://developers.openai.com/blog/eval-skills) · [Claude Code](https://docs.anthropic.com/en/docs/claude-code/skills) · [Antigravity](https://antigravity.google/docs/ide/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/)
+
+~~~powershell
+.\install-skill.ps1 -Clients all -DryRun
+.\install-skill.ps1 -Clients codex,claude,gemini -RunSetup
+.\install-skill.ps1 -Clients gemini -TargetDir $customSkillDir -DryRun
+~~~
+
+如果 Windows PowerShell 限制加载脚本，可从审核过的发布目录使用仅对本次进程生效的方式运行。
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-skill.ps1 -Clients all -RunSetup
+~~~
+
+`-DryRun` 只打印目标路径、动作和配置位置。默认跳过已经存在的目标。更新时使用 `-Force`，安装器用干净文件替换技能，并保留旧安装备份与已有的本机配置。默认备份根为 `%LOCALAPPDATA%\eplan-engineering-skill\backups\`。`LOCALAPPDATA` 为空时，改用系统临时目录中的 `eplan-engineering-skill/backups`。`-BackupRoot` 可指定客户端扫描范围外的备份根。如果备份根和系统临时目录都与安装目标不同卷，使用 `-BackupRoot` 选择与安装目标同卷且位于技能扫描范围外的目录，以便原子切换。旧安装保存为 `<client>-<timestamp>-<guid>/previous`，每客户端保留最新两份。升级同时清理目标 `skills/` 根下旧格式的 `eplan-engineering-install-*` 目录，避免客户端再次发现其中的 `SKILL.md`。JSON 摘要报告 `backupRoot` 及每个目标的 `backupPath`、`cleanedLegacyBackups`、`configPath` 和部署状态。对全部客户端使用同一个 `-TargetDir` 时只复制一次。
+
+### 可选企业母版、图框与部件库
+
+优先使用本机已配置的企业 `.fn1` 和 `.zw9`。没有企业母版时，使用[随仓 IEC A4 横向图框](../templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1)。将文件路径直接传给 `create-seed --frame`，再加 `--apply-frame`。EPLAN 把图框嵌入隔离工程，并保留原生 0–9 / A–F 坐标与动态页标题。
+
+[本机配置工具](../scripts/init_local_config.py)默认在技能目录的 `config/eplan-skill.config.json` 写入私有配置，该文件已纳入 Git 忽略规则。新电脑可直接使用 `--auto`，混装时以 `--eplan-version 2025`、`2026`、`2027` 或小版本前缀限制范围。`--dry-run` 只输出配置预览和探测提示。`--output` 可另选输出，已存在的配置请手动调整或生成到新位置后核对。
+
+~~~powershell
+python scripts/init_local_config.py --auto --dry-run
+python scripts/init_local_config.py --auto --eplan-version 2026 --template-dir $companyAssets --template $companyMaster --frame $companyFrame --parts-database $companyParts --output "$PWD/engineering-config.local.json"
+python scripts/preflight_env.py --config "$PWD/engineering-config.local.json"
+~~~
+
+`--template-dir` 只检查指定目录的直接文件。遇到多个 `.zw1` 或 `.zw9` 企业母版或多个 `.fn1` 图框时，使用 `--template` 和 `--frame` 指定，配置预览会提示歧义。部件库使用 `.alk` 与同名 `.adb` 目录。缺企业资产时用开源 R05 规则，企业母版、图框和部件库留空。EPLAN 的机器路径由实际安装探测。
+
+已生成的默认配置可以用 `--config "$skillRoot/config/eplan-skill.config.json"` 或会话变量 `EPLAN_SKILL_CONFIG` 选用。项目配置发现顺序见后文。`drawingRules` 是相对技能根的默认规则入口，`projectTemplate` 和 `frame` 保存待用于工程的资产路径。建工程时经审核将其传给对应的原生建种子或模板创建流程，例如 `create-seed --frame` 导入图框。`partsDatabase` 可供预检和库工具读取。[原生建种子与验收](04-native-workflow-and-qa.md)
+
+## 新电脑零依赖冷启动
+
+安装并准备匹配的 EPLAN 原生 CLI 后，可用随技能分发的资产出图。流程只需要常规的 EPLAN 安装、许可证和环境初始化。
+
+1. 没有旧工程时，在空输出目录用 `create-seed --from-eplan-base` 创建隔离工程，或提供可用的 `.zw9` 基础模板。传 `--frame templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1 --apply-frame` 与 `--forms templates/forms/STANDARD_PANEL_4COL.f18`，按需加 `--author`、`--company`。从技能根运行命令或传入这些资产的绝对路径。
+2. 本机部件库为空时，向种子 `.elk` 运行 `sync-articles`，用公版记录在工程 `project.Articles` 中补齐匹配器件的毫米尺寸、类型号、订货号及详细 `RT=6` `.ema`。`generate-pages` 会自动补齐已有公版记录中的缺项。回读 `/800` 四列嵌入式清单，核实第 4 列“类型号”。
+3. 缺 Data Portal 交换机宏时，用 `create-2d-macro --representation schematic --category switch` 按已核实的规格离线生成 `RT=1` 原理图工业 2D 交换机面板宏。将报告中的 `switchPortAnchors` 用于 `AutoNetwork` 网络页，然后按审定规格执行 `generate-pages`。完成代表页、全部规划页及发布验收。[工作副本与原生验收](04-native-workflow-and-qa.md)
+
 ## 初始化本机运行环境
 
 从技能根运行 [setup.ps1](../setup.ps1) 或 [Python 初始化入口](../scripts/bootstrap_runtime.py)。
@@ -60,11 +110,12 @@ python runtime/dataportal-bridge/pipeline/run_excel_to_library.py --workbook int
 2. `EPLAN_SKILL_CONFIG` 指定的文件。
 3. 从当前目录向上找到的最近一个 `.eplan-skill.local.json`。
 4. 用户目录中的 `eplan-skill/config.local.json`。Windows 以 `%APPDATA%` 为基准，其他系统以 `XDG_CONFIG_HOME` 或家目录的 `.config` 为基准。
-5. 技能目录原有的 `config/eplan-skill.config.local.json`。
+5. 安装技能目录中的 `config/eplan-skill.config.json`。
+6. 技能目录原有的 `config/eplan-skill.config.local.json`。
 
 工具报告 `configSource` 和 `configSourceKind`。字段优先级为 CLI 参数、相应环境变量、所选配置中的值、工具默认值。`EPLAN_PLATFORM_BIN`、`EPLAN_VARIANT_BIN`、`EPLAN_DATA_ROOT`、`EPLAN_PARTS_DB` 和 `EPLAN_PORTAL_REGION` 可分别覆盖机器或项目配置。命令行和环境变量中的相对路径以当前工作目录为基准。路径支持用户主目录和环境变量展开。
 
-配置内的相对 `projectRoot` 以配置文件所在目录为基准。`projectRoot` 缺省或为 `null` 时，自动找到的用户配置（`user`）和旧版技能配置（`legacy`）使用当前工作目录。项目配置（`project`）、`--config`（`cli`）和 `EPLAN_SKILL_CONFIG`（`environment`）选择的配置继续使用配置文件所在目录。其余配置中的相对路径通常以此项目根为基准。
+配置内的相对 `projectRoot` 以配置文件所在目录为基准。`projectRoot` 缺省或为 `null` 时，自动找到的用户配置（`user`）、安装技能配置（`installed`）和旧版技能配置（`legacy`）使用当前工作目录。项目配置（`project`）、`--config`（`cli`）和 `EPLAN_SKILL_CONFIG`（`environment`）选择的配置继续使用配置文件所在目录。其余配置中的相对路径通常以此项目根为基准。
 
 `--eplan-version` 接受 `auto`、年份或小版本前缀。自定义安装可直接设置 `eplanPlatformBin`、`eplanVariantBin` 与 `eplanDataRoot`。`masterDataDirs` 中的相对目录以已选择的主数据根为基准，未发现该根时使用项目根。`companySubdir` 是分类目录下的可选企业子目录。门户默认使用 `cn`。用 `brandAliases` 补项目品牌别名，必要时用 `caBundle` 或 `--ca-bundle` 增加载入的企业 CA。HTTPS 校验保持启用。
 
@@ -73,7 +124,7 @@ python runtime/dataportal-bridge/pipeline/run_excel_to_library.py --workbook int
 ## 安装、备份与更新
 
 1. 为每个代理确认实际使用的技能根目录。将经过评审的源仓克隆或复制到该目录下的 `eplan-engineering` 子目录。子目录根应有 `SKILL.md`、`setup.ps1`、`scripts`、`references`、`rules`、`runtime`、`config` 和 `templates`。
-2. 更新已有副本前，记录当前版本，把整个旧目录备份到代理技能搜索目录之外，并核对切换前的两边差异。项目配置保持在项目或用户配置目录中。对从 Git 克隆且工作树干净的副本，可以用 `git pull --ff-only` 更新。
+2. 用 `install-skill.ps1 -Force` 更新已安装的副本，按摘要中的 `backupPath` 和 `cleanedLegacyBackups` 核对切换。对从 Git 克隆且工作树干净的副本，可以用 `git pull --ff-only` 更新。
 3. 比较已安装 `SKILL.md` 与目标版本，核对被引用的文件齐全。旧的四个拆分版 EPLAN 技能若仍被 Claude 或其他代理发现，在核对备份与新版可用后按平台方式停用旧项，以避免同时匹配两套规则。
 
 在已有技能根目录中全新安装时，可从指定的同一版本分别克隆到各代理目录。下面两项为调用方选定的仓库或克隆来源和技能根目录。

@@ -4,6 +4,10 @@
 
 ## 建立工作基线
 
+冷启动从基础模板创建隔离工程后，在重开回读中确认标题栏绑定的项目描述、项目号、图号、公司、制图人和校对人。未指定的示例信息应清空。已有项目复制时保留项目实际值。规格中的 `project.titleBlock` 用于更新项目的正式数据。导出 PDF 后逐格检查中文长描述、人员字段和页次。
+
+三个随 EPLAN 安装的基础模板 `IEC_bas001`、`IEC_bas003`、`GB_bas001` 均使用封面表格 `F26_001`。其项目字段为 10000、10011、10013–10015、10021–10023、10025、10030–10033、10100、10235、10237、10238、10240、10300 及 10901[1]。随包图框中公司、描述、图号、校对和总页数分别绑定 10015、10011、10013、10162 和 10300。文件派生的名称和路径随 `create-seed --project-name` 和输出目录确定。19 个可写字段按冷启动策略清空或覆写，系统时间及页数由 EPLAN 维护。`editor` 用于新页编辑者，`checkedBy` 单独填写。
+
 - 明确实际 EPLAN 构建、许可、项目根、图框与配置版本、用户批准的源工程和写入范围。在线操作定向到约定实例，离线操作使用独立副本，`.elk` 与同名 `.edb` 成对处理。不直接编辑 EPLAN 二进制数据库。模板、共享主数据、在用部件库和旧发布均单独核对授权与写入影响。
 - 移交项目先比对发布 ZIP、SHA256 清单和已解压工作副本。发现工作副本漂移时并存保留。使用经核验的归档恢复到新区做语义对比，保存差异。哈希一致支持字节完整性，当前连接和外部资源解析需用原生回读验证。
 - 先静态预检安装、平台目录、API 程序集、部件库与桥接源码。按安装附带 API XML 核对签名及 x64 宿主。历史独立宿主采用 x64 .NET Framework 4.x、STA、Starter AssemblyResolver、`app.Init("Basic", false, false)`，引用已安装的 Systemu、Baseu、DataModelu、HEServicesu、MasterDatau、AFu 和 Starteru。编译、初始化、许可和加载项目分别验证，正式发布包仅保存应用侧源码及所需证据，不复制官方程序集。
@@ -17,11 +21,101 @@ python scripts/inspect_intake.py --workbook "<项目输入.xlsx>" --strict
 
 详见[制图参考规范](01-drawing-standards.md)、[输入表规范](02-excel-intake-schema.md)和[部件库同步](03-dataportal-sync.md)。
 
+已有旧工作副本若文件名仍为 `IEC_bas003.elk`，可用 `create-seed IEC_bas003.elk <新的隔离目录> --project-name <实际项目名>` 生成正确的文件身份，再应用规格中的标题栏数据。
+
+## 多页电路与报表的发布证据
+
+逐页对照高清 PNG 和独立回读，把发现的问题定位到页、器件及端点，按手册末尾的八问复验。[工程师出图心智与完整回路](00-engineering-mindset.md)
+
+- `audit` 及两档交付报告列出 `topologyFailures`、`safetyCircuitFailures`、`malformedDeviceTags`。遇到单线火柴棍页或空框，从设备主功能逐针追溯其实际同属端点，补齐已确认的供电、控制和回线。跨页馈线使用同名原生中断点，禁止以 `SUPACC`、`SUPPLC` 替代真实源端。三张及以上原理图应可回读跨页点组。
+- 在安全页核实不同通道的原生端点与实际对端。常见两路 OSSD 或 STO 各自需要实连，双通道干接点回路需核对两组出线和返回。以原厂针表和审批图纸复核通道的功能，保留原厂检查与独立回读。
+- 厂家使用专用针名时，可在已有的 `safetyPages` 填入针表依据 `safetyEvidence`，按通道填写 `wireRoutes` 或自动布局的 `circuitTopology.routes`。门禁核对两个独立通道中声明的器件、针脚及其真实对端。
+- 安装件的 `sourceRt6Variant` 表示读到了可用宏中的原生 ArticlePlacement 表示。迁移到新电脑后，`embeddedArticlePlacementGeometry` 表示只能核验项目内已保存的放置、部件与详细二维图形。如需复核原始宏，在 `EPLAN_PANEL_MACRO_ROOTS` 指定已批准的本地宏根目录，多个目录以分号分隔，再运行 `probe-panel`。报告保留每件的宏来源状态和内部图元数。
+- 多高层代号工程将自动报表集中排在设计页之后。目录和 PDF 使用同一实际页序。生成并刷新报表后，重开核对每张报表的原生页描述，核对部件汇总每一实际数据行的数量。模板附带的空料号和数量零行应在源数据或报表表格中修正。
+- `missingPlannedCables` 按规格中明确的电缆位号核对原生主 CABDL。`terminalRoleFailures` 用端子标识、功能文字及已保存连接的电位与引脚类型，核对真实端子排的原生 N 统计 35003、PE/PEN 统计 35004。PLC 供电接口上的 PE 单独按模块引脚检查。
+
+## 旧图重绘的源图清单
+
+第一遍按源图逐页建立 `source-manifest.json`，包括原理图、网络页、安装板，以及同页内全部功能模块、驱动轴、I/O 站、阀组、端子和主回路。把源文件及版本、页号或区域、稳定的设备和回路身份、关键端点和目标页映射一同记录。空白页、目录、底图或不适用功能也登记分类。保留拆页、合页和改号前后的稳定映射，缺资料的项仍计入分母，并将字段在原生属性和缺口清单标为 `待核`。
+
+批准后固定清单与源文件版本。生成后，用 `scripts/check_source_coverage.py --help` 确认当前构建的输入接口，使用该清单、已审批的页计划和独立原生回读核对源图 100% 的覆盖。逐项核对模块、设备及回路、端点、实际页类型和放置。只有目标页名或图形对象的匹配不能证明电路覆盖。发现缺项时回到生成器修复，更新回读与覆盖报告。
+
+## 全新设计缺 R01 时的二选一分流
+
+全新工程设计（模式 B）若用户尚未提供正式 R01 Excel 工作簿且未明确指定节奏，开工前应先请用户二选一（支持交互选择卡片的客户端优先弹窗选择，纯文本环境输出 1/2 选项）：
+
+1. **先核对 R01 再出图**：先生成 R01 草案与关键待定清单，确认后再进入原生出图与验收。
+2. **先出设计审图版图纸再核对**：先生成 R01 草案、未定项标 `待核`，直接产出完整 `design-review` 原生工程与可点击 PDF 供审图迭代；正式 `full-release` 仍须闭合 R01 与 BOM 对账。
+
+用户已提交正式 R01 或已明确要求先审表/先出图时直接执行，避免多余打断。
+
 ## 从同功能样页到整批原生图
 
-用 `create-seed <source.elk|.zw1> <empty-output-dir>` 在独立目录裁出种子。通过 `--keep-pages` 保留原型页，`--forms` 可引入当前安装中实际存在的表单。后续复用种子副本。手工复制工程时，在副本同目录保存 `eplan-working-copy.json`，以 `{"schemaVersion":1,"approvedWorkingCopy":true,"project":"working.elk","source":"../original.elk"}` 记录授权和原工程，`create-seed` 自行写入授权凭据。
+用 `create-seed <source.elk|.zw1> <empty-output-dir>` 在独立目录裁出种子。通过 `--keep-pages` 保留原型页，`--forms` 导入已审核的 `.fNN` 表单。用 `--frame COMPANY.fn1` 设置工程默认图框，按需加 `--apply-frame` 同步应用到保留页。图框来源为种子已嵌入的图框或本机 EPLAN 已配置的图框主数据目录。开工前查验公司模板所需的报表定义、表单及实际生成页。手工复制工程时，在副本同目录保存 `eplan-working-copy.json`，以 `{"schemaVersion":1,"approvedWorkingCopy":true,"project":"working.elk","source":"../original.elk"}` 记录授权和原工程，`create-seed` 自行写入授权凭据。
 
-`generate-pages <working.elk> <project-spec.json> <report.json>` 从项目规格生成 24 V、电机伺服、工业网络、集中 I/O 和安装板。按 `--pages` 或 `--cabinet` 限定范围。替换现有页须在该页规格明确 `replaceExisting`，缺证据时保留已存在页面。默认归档生成前的工程，已有可用回退基线时可用 `--no-backup`。宏偏移可用 `--macro-cache` 复用。生成报告列出未解决的接点、图形、尺寸等条件，按真实回读核验每个选中页。[工程规格示例](../templates/project-spec.example.json)
+### 无旧工程时从基础模板冷启动
+
+先在新电脑运行 `install-skill.ps1 -Clients all -RunSetup`，用匹配的 EPLAN 安装和许可证准备 CLI。以下流程可在没有企业母版、已部署部件库或 Data Portal 宏时使用。[安装与配置](06-config-and-sync.md)
+
+1. 用 `create-seed --from-eplan-base` 在空输出目录新建隔离工程，也可提供可用的 `.zw9` 基础模板。传入 `--frame templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1 --apply-frame` 和 `--forms templates/forms/STANDARD_PANEL_4COL.f18`。按需给 `--author`、`--company` 传入项目值。根据 `seed-report.json` 确认输出 `.elk`，回读随工程保存的图框、表单和标题栏。
+   当前版本需要升级旧 `.zw9` 时，CLI 调用 EPLAN 原厂升级动作处理临时副本，成功后在 `seed-report.json` 记录 `baseUpgraded: true`。
+2. 针对该 `.elk` 运行 `sync-articles`，用公版目录为识别出的器件补齐 `project.Articles` 中的真实毫米尺寸、类型号、订货号及详细 `RT=6` `.ema`。直接运行 `generate-pages` 时也会自动补齐已有公版记录中的缺项。按精确部件和变体回读宏与部件属性，再核对 `/800` 嵌入式清单第 4 列“类型号”。
+3. 缺交换机的 Data Portal 原理图宏时，运行 `create-2d-macro --representation schematic --category switch`，按已核实的外形和端口规格生成 `RT=1` 工业 2D 交换机面板 `.ema`。把报告中的 `switchPortAnchors` 用于 `AutoNetwork` 页规格，并用该宏生成和回读代表网络页。[原理图宏与锚点](05-eplan-api-playbook.md)
+4. 代表页通过后用 `generate-pages` 完成全部审定规划页。对所有安装板核对器件和表单，保留独立原生回读、原厂检查及 PDF 门禁证据。
+
+### 设计审图与生产发布
+
+两档均以已审核的 `project-spec.json` 核对规划页。新设计从 R01 正式行、精确查号和项目 `parts.local.json` 生成规格。旧图重绘另外使用已审源图清单和源页映射。
+
+- `design-review` 交付实际原生工程、全部规划设计页、实装箱柜的 `/800` 原生 `PanelLayout` 和交互 PDF。安装板须包含 `PAN`、`PANP` 和四列嵌入式清单。
+- `full-release` 增加原生目录和部件汇总。有端子须交付端子排接线图、端子连接图和端子排总览。有电缆须交付电缆总览和电缆图。有 PLC 须交付 PLC 图表和 PLC 卡总览。完成 `.zw1` 恢复、`.zw9` 新建重刷与重开、BOM 对账和静态发布核验。
+
+~~~powershell
+python scripts/release_gate.py --project project.elk --plan project-spec.json --launcher runtime/local-bin/EplanApiLauncher.exe --output-dir review --delivery-mode design-review --eplan-check eplan-check.json --source-manifest source-manifest.json
+python scripts/release_gate.py --project project.elk --plan project-spec.json --launcher runtime/local-bin/EplanApiLauncher.exe --output-dir delivery --delivery-mode full-release --workbook intake.xlsx --eplan-check eplan-check.json --source-manifest source-manifest.json
+~~~
+
+总门禁从独立副本取证。原生审计以 `--plan` 检查遗失设计页。PDF 根据原生页索引筛选跳转检查范围，拒绝自环和失效目标。报告统一写入 `release-gate.json`。缺少必备页、原生报表、交互跳转、配套文档或恢复证据均会阻断交付。
+
+- 使用原生 `PANP` 放置安装板器件，使用原生四列嵌入式 `ReportBlock` 生成清单。严禁拿 `G.Rectangle`、`G.Line` 或 `G.Text` 手绘器件和设备表，也严禁用“其余 XX 件详见汇总表”截断。容量不足时按真实柜号分柜或用原生安装板续页。手绘替代和截断由 `fakeGraphicPanelOrLegend` 拦截，越框由原生几何门禁检查。
+- 使用原生 IEC 符号绘制断路器、接触器、继电器、电机、电磁阀、按钮、指示灯和传感器。空白 `Blackbox` 替代标准器件时，`blackboxStandardDeviceAbuse` 记录页和位号。电源、驱动、PLC、网络设备及复杂接口可使用对应的黑盒表示。复杂接口可在已审核规格的 `blackboxInterfaces` 填写完整 `page`、`tag`、`partNumber`、`role` 和 `pins`。支持 `encoder-interface` 与 `multi-pin-interface`，逐项核对至少四个已连接的原生针脚。既有 R05 标杆的旧接口以已验收的确切部件、位号和原生连接拓扑核验。
+- **硬性交付回执契约**。实际运行 `release_gate.py`，核对 `release-gate.json` 退出码为 `0`，逐页查看 `png-review/` 中的高清 PNG 后才宣布图纸完成。最终回复列出退出码、原生设计页数与连接数、`/800` `PANP` 数量与覆盖率、EPLAN 原厂 `Error` 计数和高清 PNG 视觉复核结论。发现缺口时如实报告，修复后重新取证。
+
+`generate-pages <working.elk> <project-spec.json> <report.json>` 执行对应的原生页族生成器。按 `--pages` 或 `--cabinet` 限定范围。替换现有页须在该页规格明确 `replaceExisting`，缺证据时保留已存在页面。默认归档生成前的工程，已有可用回退基线时可用 `--no-backup`。宏偏移可用 `--macro-cache` 复用。生成报告列出未解决的接点、图形、尺寸等条件，按真实回读核验每个选中页。[工程规格示例](../templates/project-spec.example.json)
+
+### 双引擎的输入和验收
+
+12 类标准工业页使用 `compile_intake_to_spec.py --layout-mode auto` 与 `EplanApiLauncher.exe generate-pages`。布局模式由规格各页的 layoutMode 字段决定。
+
+超出声明式模板的回路，以 `EplanSchematicDsl` 实现可复现的项目构建器，由 `EplanApiLauncher.exe run-builder` 在隔离授权工程副本执行。提交源码、版本、输入、依赖、已核对页清单、生成日志与恢复点。回读和验收从相同的 `release_gate.py` 入口完成。构建器输出的自检可辅助定位，验收仍使用独立原生回读和正式 PDF。混合工程使用同一规划和逐页归属，保证新一轮生成和报表更新保持页、器件及端点身份稳定。[构建器使用方法](05-eplan-api-playbook.md)
+
+R05 多页参考由 `templates/project-spec.r05-reference.json`、`examples/r05-builder-example.cs` 与 `examples/r05-reference/README.md` 提供规格、构建器和复现顺序。
+
+### 原生几何与声明式自动布局
+
+在有实际图框的种子页上，用 `probe-geometry` 回读尺寸、有效绘图区和栅格。按需指定已安装的符号库、符号和变体，核对原生引脚序号、方向、相对插入点偏移以及外形框。探测仅在隔离副本打开工程和临时测量符号。`drawingBounds` 为实际边线可证实的工作区，缺少这个字段的测量值时先选定可探测的图框。
+
+~~~powershell
+EplanApiLauncher.exe probe-geometry seed.elk geometry.json --page '=DEMO+c09/20' --library IEC_symbol --symbol FA2 --variant 0
+python scripts/compile_intake_to_spec.py --workbook intake.xlsx --layout-mode auto --parts-overrides parts.local.json --output project-spec.json
+~~~
+
+`--layout-mode auto` 对已规划页选用声明式布局。接线关系完整的 R01 24 V 条目可直接形成同柜电源、同组正向保护和负载回路，目录条目的 `autoPower` 提供经核对的 `pinEvidence`。伺服电缆可将正式接口行匹配到已审定的原生符号和确切成品线束型号。其他回路使用已审核的连接、宏和尺寸覆盖项补全。页名、标题、型号、保护或接线证据缺失时，继续处理报告中的 `unresolvedItems`。
+
+在每个受支持页的规格中设定 `layoutMode: "auto"`。填入实际设备、原生符号变体、完整引脚号和拓扑，省略页面坐标及 `wireRoutes`。生成器在实测工作区内布置，回读原生针脚后连线或生成原生电缆并验通。图框容量不足时按报告拆页。省略 `layoutMode` 或设为 `explicit` 时，继续使用经过审定的显式规格。
+
+| 页型 | 自动模式输入 |
+| --- | --- |
+| `powerPages` | `powerTopology` 的正负源端及正向保护端，`branches` 的 0 V 与 24 V 成对负载。可用 `returnTerminal`、`positiveTerminal` 声明真实 XT 双侧接点，或以 `segment` 和相配的跨页中断点延续三级编号。单页单源。[可运行规格](../templates/project-spec.example-auto-power.json) |
+| `servoPages` | 每根经核实的原生束线分别列出 `harnesses`，提供每芯 `from`、`to`、线芯号和端子名。填写 `driveId`、`motorId`、STO 证据和适用时的两条独立 `stoChannels`。抱闸、进线和网络分别使用 `brakeFeeds`、`powerFeed` 和 `networkPorts`。 |
+| `plcModulePages` | `points` 逐点填写端子、方向、定义组和定义 ID。用 `plcTopology.routes` 连接实读现场端点或成对中断点。备用通道用 `spare` 和 `spareEvidence`，已核实公共端母线用 `plcTopology.commonRails`。 |
+| `networkPages` | 经核实的端口和电缆数据。交换机页最多 16 条链路，`macroPorts` 标识回读端口，`switchPortAnchors` 提供经测量的宏局部偏移、方向和证据。允许无交换机的直连链路。跨柜主干在两侧使用同一 `trunkTag`。 |
+| `panelPages` | 实测底板宽、高、比例及 RT=6 实体尺寸。`rails` 设置层和设备次序，`deviceGapMm` 指定实体间距。可用 `wireDucts`、`drawRails`、`cabinetMarginMm` 和 `alternateLegendSide` 补齐安装要素。用 `reserves` 设置 I/O 预留和经审核的嵌入式清单。 |
+| `acPowerPages`、`motorPages` | `/10–/19` 交流进线与配电、`/50–/99` 直启与变频。分别提供经审核的端子、相线、N/PE、器件和 `circuitTopology.routes`。 |
+| `fieldPages`、`safetyPages`、`operatorPages` | `/200–/599` 现场机构、`/600–/699` 安全回路、`/700–/749` 操作与显示。拓扑列出实际端点、线号、现场阀电缆及安全通道证据。 |
+| `overviewPages`、`doorPages` | `/1` 引用核实的机械 DXF，`/2` 列设备、动力及弱电路径。 `/805` 提供柜门开孔 DXF、与实体板的实测配准、RT=6 器件以及四列嵌入式清单。 |
+
+先在单页隔离副本按 `setup.ps1` → `compile_intake_to_spec.py` → `generate-pages --pages` → `verify-all` → `qa_pdf_visual.py` 执行完整闭环。原生开路、整器件悬空、越框、缺少设计页描述或单页多独立 24 V 电源为硬失败。确认新页原生连线数大于零、规定的端点均实际导通，且 PDF 检查通过后，再扩大生成范围。禁止以未经校核的手填坐标、零散 API 写入或一次性批量绘图绕过门禁。
 
 1. **对照同功能样页。** 优先定位原生完整页名、页面类型、比例、对象及属性排列，PDF 用于视觉对照。项目输入确认实装清单、订货号、最新 I/O 与网络表、保护和安全方案。只有地址或安装位置的输入按预留处理，采购整块备件与实装设备分别计数。原厂资料确认接点、极性、NC 和屏蔽。
 2. **打通代表回路。** 在工作副本复用同功能母版原生对象，按准确型号和用途放置多线宏、网络外形宏或安装板 2D 宏。清理继承的部件号、设备标识、地址、文本、引用和父子关系。以原生端点和动态属性实现部件实显、布局与报表数据。遇到宏缺失按分级补齐，保持原部件身份，未知资料入待核清单。
@@ -64,17 +158,44 @@ python scripts/qa_pdf_visual.py verification/project.pdf --overrides demo-visual
 | 网络和 I/O | 拓扑与详页 `FUNC_PLCPAIRCROSSREFERENCE`（`20301`）成对，回读网口实际端点、物理网线、站/IP。I/O 针脚、模块顺序、地址、功能文字与设计输入一致 |
 | 元件、部件与电缆 | 实装主器件与成品电缆绑定准确部件，图面实显 `FUNC_ARTICLE_PARTNR[1]`（`20100[1]`），器件位置代号与 `Name` 一致。电缆 `FUNC_CABLETYPE`、`FUNC_CABLELENGTH` 和芯数与采购和原生报表一致。排除线色覆盖真实芯号及旧区段或旧规格残留 |
 | 布置与报表 | 真比例 `PAN`/非主 `PANP` 完整，回读尺寸、有效二维图形、图例 `20450` 和动态 `FUNC_TEXT/20011`，`MacroBox=0`。四列清单的行、项号、功能和类型号与对应放置对象一致。按已批准的扩展方式校核 PLC 和各远程 I/O 排右侧的连续空间，有空位时分排避让。核对网口器件同排集中和短跳线实际路径 |
+| 代表回路完整性 | `openDevicePins`、`floatingFunctions`、`outOfFramePlacements`、`missingPageTitles`、`multiplePowerSuppliesPerPage` 均为 `0`。用 `nearMissPins` 给出的原生毫米偏移定位差一点对齐的端点 |
 
-原厂检查开启本次适用的方案和项目范围，保留检查输出并归档差异。不得用虚接、模糊匹配或人工补表制造通过。长体量项目可逐批修正后集中做完整回归。发现连接与图面不一致时回到原生生成或接线逻辑，复验受影响的关联页和报表。
+原厂检查开启本次适用的方案和项目范围，保留检查输出并归档差异。将实际检查结果导出为 JSON，至少包含 `countsBySeverity.Error` 整数，可置于 `result` 中。不得用虚接、模糊匹配或人工补表制造通过。长体量项目可逐批修正后集中做完整回归。发现连接与图面不一致时回到原生生成或接线逻辑，复验受影响的关联页和报表。
+
+### 五项反退化硬门禁
+
+源图待核属性写入 `pendingProperties` 或 `pendingArticles`。用 `mechanicalDrawing` 映射 /1–/9 的机械总览或已有原生安装件的 /805 柜门，核对原生图元数量。电路功能块须回读实际器件与导通。
+
+~~~powershell
+python scripts/check_source_coverage.py --source-manifest source-manifest.json --inspect verify/inspect.json --output coverage.json
+~~~
+
+两条引擎路径、两种交付档位一致。以 [默认规则](../rules/default-drawing-rules.json) 的 `antiDegradationGates` 和下列工程证据复核，原厂检查、独立 API 回读和视觉验收分别登记。
+
+| 要求 | 通过证据 |
+| --- | --- |
+| 原生页型与连通 | `/10–/799` 原理图和网络页的原生类型及实际连接满足范围要求，`PageType=Graphics` 和 `render-dxf` 死图阻断交付。 |
+| 真实项目内容 | 计划和（模式 A）源图清单的设备、回路、端点与独立回读一致。3 元件样页及其他演示页不得顶替项目实际回路。 |
+| 原生端子和安装板 | 零连线悬空端子数为 0，每个实装柜的 `/800` 均有实际 `PAN/PANP` 和清单。以该柜已审应装物料和端子排身份为分母，匹配实际放置并去重后作分子。每柜默认至少 90%，保留遗漏项和位置明细。2–3 个器件的空壳页不能冒充完整布置。 |
+| 全量扩展 | 代表页通过后扩展到 100% 计划及源图映射页，完整比对缺失、重复和异常页。单页终点只适用于用户明确委托的单页样版。 |
+| 最终版复验 | EPLAN 原厂检查 Error 为 0，保存方案、范围、项目版本及输出。各柜安装板覆盖率对账通过。高清 PNG 逐页目检或高密几何门禁完成修正与复验，保留正式 PDF 的双向跳转和同版证据。 |
 
 ## PDF 渲染、逐页目检与跳转
 
 局部审图时，`export-pdf --pages` 接收逗号分隔的完整原生页名。PDF 检查用 `--workers auto` 按 CPU 与页数分片，`--workers 1` 保持串行以便复核。同一输入的报告始终按页码排序。
 
+纯文本模型使用 PDF 报告的 `repairHints` 定位空页、近空页、越框对象、叠字与缺失跳转。报告的 PDF 毫米坐标以未旋转页面左上角为原点。调整原生放置时使用 `audit` 或 `probe-geometry` 的项目坐标。PDF 路径数量用于发现视觉异常，端点是否实际导通以原生连接回读为准。
+
 - 正式 PDF 从工程内有效的原生图框导出，启用 `Export.DegreeOfColor.Color`。如预览用外部矢量框与图体拼合，应记录其来源及与原生正式图框的区别。将 PDF 矢量转换为新 `.fn1` 时，记录来源、缩放、图层及动态属性映射，按授权导入并嵌入工程。A4 输出校核纸面比例，原生图框的逻辑坐标可保持其已验证尺寸。
 - 读取当前活动 PDF 方案并枚举可用方案。`pdfExport.schemeName` 为 `auto` 时优先用当前活动方案，必要时选宿主实际的默认方案。暂存所选方案的原始设置，应用 `SimplifiedJump=true`、`GenerateDevicePages=false`、`LinkToEvaluationDescription=true`、`LinkToFuncDescription=true`。在 `finally` 恢复设置。扫描设计页、安装板和嵌入式清单的 `/Widget` `GoTo` 及实际页目标。目标为 `PagesWithJumps == totalPages`（批准范围内的设计页），同步检查越界、死跳和往返。安装板可能先跳同页清单再到原理图，须用交付阅读器实点两段。PDF 二次合并后重查跳转、书签、页尺寸和目标顺序。
 - 每页高清渲染可用 PyMuPDF 约 180 dpi 或 `Matrix(2.6, 2.6)`。计算内图框内文字和路径的联合包围盒，参考 `|dX| ≤ 8 mm`、`|dY| ≤ 10 mm`，常规 `≥ 8 mm`、满页 `≥ 6 mm`。检查 `leftClip=0`、重合扫描阈值 `0.05`、自绘标注 `overlaps=0` 与安装板/柜门宏轮廓 `paths_width_gt_0.8pt=0`。按实际图框、渲染坐标和合法叠放定义扫描范围，避免把框线、原生触点或真实节点误判。
 - 人工逐页查看 24V 左右分配与无不必要交叉、触点镜像、外壳边线端口、交换机铭牌、断路器与插座引脚、线号和端子号、防竖线穿字、标题栏及短虚线框。普通线号约 0.5 mm、网线约 2.1 mm 贴边，长标签受限时 90° 竖排。核查 `/2` 走线忠实于 `/1` CAD 路径，复核 PLC 与远程 I/O 扩展区域、网口同排布置、布局图形比例、递归残留元数据、图例项号和施工语言。典型页可做 A4 试印。留存自动报告、逐页目检清单和关键页截图。
+
+### 多轮高清 PNG 验收
+
+1. 从隔离授权副本导出代表页 PDF，用 `python scripts/qa_pdf_visual.py verification/project.pdf --render-dir verification/png --output verification/visual.json` 同时生成逐页 PNG 和量化报告。先确认实际内框、镜向、标题栏、符号针脚、进出线及页间去向。
+2. 联合 PNG、`repairHints` 和原生毫米坐标定位密集区。确认字线避让、可读间距、无裁切和叠字、走线零非必要交叉、安装板比例与扩展区、图例清单及实际跳转。用 `--dense-pages` 标出密集页 PDF 页序。纯文本模型逐页以高密几何和原生回读闭环，记录每一处修复前后的计数和具体页。
+3. 回到生成规格或构建器源码修正，重生成受影响页和关联页，再导出同版本的 PNG，重复检查直至异常归零。全量生成及原生报表完成后重新导出全部设计页，完整复查原生连接、原厂 Error、安装板放置、报表、可读性和跳转。为最终交付保存页序映射、修复记录和同版本报告。
 
 ## 设计审图与全套原生发布
 
@@ -84,15 +205,15 @@ python scripts/qa_pdf_visual.py verification/project.pdf --overrides demo-visual
 
 ### 全套发布
 
-在经授权的独占工作副本上运行 `build-reports`，更新连接并从工程模板生成报表。用 `--forms` 给出已安装的正式表单文件名。安装板缺原生嵌入式清单且具备适用模板时，宿主按实际安装板补生成。命令可同时导出全彩可点击 PDF、完整项目备份和基础项目。`--verify-restore` 需要 `--backup-zw1`，在临时目录恢复后核对页面和报表标识。
+在经授权的独占工作副本上运行 `build-reports`，更新连接并从工程模板生成报表。用 `--forms` 给出已安装的正式表单文件名补齐缺失的报表。缺页或缺表返回 `2`，`--allow-incomplete` 只用于明确标注的中间迭代。命令可导出全彩可点击 PDF、完整项目备份和基础项目。`--verify-restore` 恢复完整备份，`--verify-base` 从基础项目新建并重刷报表。两个副本各自重开并比较页面及报表标识。
 
 ~~~powershell
-EplanApiLauncher.exe build-reports working.elk release --forms F10_001.f10,F14_001.f14,F18_001.f18 --export-pdf --backup-zw1 --base-zw9 --verify-restore
-python scripts/package_release.py --release-dir release --output-zip release.zip --release-name v1.1.0
+EplanApiLauncher.exe build-reports working.elk release --plan project-spec.json --forms F10_001.f10,F14_001.f14,F18_001.f18 --export-pdf --backup-zw1 --base-zw9 --verify-restore --verify-base
+python scripts/package_release.py --release-dir release --output-zip release.zip
 python scripts/inspect_release.py --release-dir release --archive release.zip
 ~~~
 
-打包器从独立快照生成 UTF-8 清单，排除 `.lck`、`.flk`、`.slk`、`.xlk`，拒绝不安全路径、链接、官方程序集和调试符号。归档采用固定条目时间和排序。相同内容、版本和清单日期生成相同的 ZIP，可用 `SOURCE_DATE_EPOCH` 在不同机器固定日期。打包自检通过后再独立核验。若源目录仍有活动锁，独立核验继续提示关闭工程。[打包脚本](../scripts/package_release.py) · [发布核验](../scripts/inspect_release.py)
+打包器从独立快照生成 UTF-8 清单。发现 `.lck` 即阻断，保留 EPLAN 数据库所需的 `.flk`、`.slk`、`.xlk`。总门禁只在自己建立且已关闭的副本内，凭独占读取和 EPLAN 数据库签名排除空闲标记文件。归档采用固定时间和排序。相同内容、版本和清单日期生成相同 ZIP，可用 `SOURCE_DATE_EPOCH` 固定日期。通过后使用 `inspect_release.py --delivery-mode` 核查已打包的原生、视觉和恢复证据。[打包脚本](../scripts/package_release.py) · [发布核验](../scripts/inspect_release.py)
 
 用 `Generate.Connections` 更新连接，按已嵌入工程或批准导入的正式表格和方案调用 `Reports.CreateReportsFromTemplates`。先生成非目录报表，再生成目录。删除或替换旧报表属于重建操作，仅对授权发布副本执行。下列 14 类为完整原生发布基线，实际页数由设计和报告范围决定。
 
@@ -138,10 +259,3 @@ python scripts/inspect_release.py --release-dir "<发布目录>" --manifest "<�
 评估的部件功能覆盖配置库查询、XML 导入与项目同步。其导入计划按料号分类，回读数量与料号存在性，XML 导入可能在失败前部分写入。精确变体、Data Portal 登录会话的完整资源下载、宏图依赖、备份试还原和全库回读仍由[部件库同步流程](03-dataportal-sync.md)控制。[导入实现](https://github.com/asckye/eplan-mcp/blob/038aba3755ddffe68e5d3ea40761b2cf7afea38e/src/EplanMcp.Bridge.Core/Operations/PartImportExecuteOperation.cs)
 
 所审版本把 2026 标为 Verified、2027 标为 Expected。通用 `eplan_api_try` 在 v0.6.0 与所审 main 快照都有 `major != 2026` 门槛，专用工具另有实现。main 的图框比例和列边界支持与发布包不同，`GenerateSchematic` 对既有表达的保留应单测。先在目标 2027 实例的授权副本验证只读、母版宏放置、PLC 集中点与现场急停、跨柜动力中断点、报表、保存重开及失败恢复，再引入通过的接口。[版本代码](https://github.com/asckye/eplan-mcp/blob/038aba3755ddffe68e5d3ea40761b2cf7afea38e/src/EplanMcp.Host/Bridge/EplanVersions.cs) [通用 API 门槛](https://github.com/asckye/eplan-mcp/blob/v0.6.0/src/EplanMcp.Bridge.Core/Operations/ApiTryPlanOperation.cs) [v0.6.0 发布说明](https://github.com/asckye/eplan-mcp/releases/tag/v0.6.0)
-
-## 可选协同：Canary-ECAD/eplan-mcp 与 EPLAN 2027 桥接
-
-若本地运行中的 EPLAN Electric P8 2026/2027 实例需要交互式隔离试画或在线执行 Roslyn C# 脚本，可在不改动本仓库内置 `runtime/eplan-api-kit` 流水线的前提下，选配基于 MIT 项目 [Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp) 并针对 EPLAN 2027.0.3 做过性能优化与沙箱加固的 [chen888100-cmd/EPLAN-MCP-Skill-v2027](https://github.com/chen888100-cmd/EPLAN-MCP-Skill-v2027) 分支。
-
-- 五阶段协同分工、沙箱/事务回滚边界及实测基线见 [EPLAN MCP 协同桥接](07-eplan-mcp-bridge.md)。
-- 配套的两支 EPLAN 2027 纯只读审计脚本（中断点成对闭环与页边裁切审计、单次走廊图元抓取）见 [MCP 只读脚本](../runtime/eplan-mcp-scripts/README.md)。

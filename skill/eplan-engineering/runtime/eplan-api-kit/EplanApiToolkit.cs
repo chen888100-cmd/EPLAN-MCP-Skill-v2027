@@ -28,6 +28,14 @@ namespace EplanEngineering.Runtime
             PointD offset, double height, G.TextBase.JustificationType justification)
         {
             symbol.SwitchLocalPropertyPlacements(true);
+            return AppendProperty(symbol, property, offset, height, justification);
+        }
+
+        // SwitchLocalPropertyPlacements(true) recopies the symbol defaults on this host.
+        // Call this after selecting the local arrangement once for a group of labels.
+        internal static G.PropertyPlacement AppendProperty(SymbolReference symbol, AnyPropertyId property,
+            PointD offset, double height, G.TextBase.JustificationType justification)
+        {
             var placement = new G.PropertyPlacement();
             placement.Create(symbol, property);
             placement.IsDocked = false;
@@ -187,10 +195,17 @@ namespace EplanEngineering.Runtime
             var bottom = SymbolReference.Create(Variant(project, "TS", 2), page);
             bottom.Location = new PointD(trunkX, bottomY);
 
-            var cable = new Cable();
-            cable.Create(page, Variant(project, "CABDL", 0), new PointD(trunkX - 4, middleY), new PointD(trunkX + 4, middleY));
-            cable.Name = fullDeviceTag;
-            cable.IsMainFunction = true;
+            ConnectionDefinitionPoint trunkPoint;
+            var cable = CreateCableDefinitionWithCrossing(project, page, fullDeviceTag,
+                new PointD(trunkX - 4, middleY), new PointD(trunkX + 4, middleY), true, out trunkPoint);
+            if (trunkPoint != null)
+            {
+                // The trunk carries the bundle identity. The individual strand
+                // definition points below retain each conductor's own core.
+                trunkPoint.Properties.CONNECTION_DESIGNATION = fullDeviceTag;
+                trunkPoint.SwitchLocalPropertyPlacements(true);
+                foreach (var property in trunkPoint.PropertyPlacements.ToArray()) property.Remove();
+            }
             cable.Properties.FUNC_CABLETYPE = cableType;
             cable.Properties.FUNC_CABLEWIRECOUNT = wireCount.ToString(CultureInfo.InvariantCulture);
             if (!String.IsNullOrWhiteSpace(length))
@@ -213,6 +228,28 @@ namespace EplanEngineering.Runtime
                 point.SwitchLocalPropertyPlacements(true);
                 foreach (var property in point.PropertyPlacements.ToArray())
                     property.Remove();
+            }
+            return cable;
+        }
+
+        internal static Cable CreateCableDefinitionWithCrossing(Project project, Page page, string tag,
+            PointD start, PointD end, bool main, out ConnectionDefinitionPoint crossing)
+        {
+            var midpoint = new PointD((start.X + end.X) / 2, (start.Y + end.Y) / 2);
+            Func<ConnectionDefinitionPoint, bool> atMidpoint = point => point.IsValid && point.IsPlaced &&
+                Math.Abs(point.Location.X - midpoint.X) < .001 && Math.Abs(point.Location.Y - midpoint.Y) < .001;
+            var before = new HashSet<string>(page.Functions.OfType<ConnectionDefinitionPoint>()
+                .Where(atMidpoint).Select(point => point.ObjectIdentifier.ToString()), StringComparer.Ordinal);
+            var cable = new Cable();
+            cable.Create(page, Variant(project, "CABDL", 0), start, end);
+            cable.Name = tag;
+            cable.IsMainFunction = main;
+            crossing = page.Functions.OfType<ConnectionDefinitionPoint>().Where(atMidpoint)
+                .SingleOrDefault(point => !before.Contains(point.ObjectIdentifier.ToString()));
+            if (crossing != null)
+            {
+                crossing.Name = tag;
+                crossing.IsMainFunction = false;
             }
             return cable;
         }

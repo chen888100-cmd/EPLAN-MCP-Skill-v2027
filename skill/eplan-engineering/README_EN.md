@@ -8,6 +8,8 @@ An agent skill for industrial electrical engineering in EPLAN. It includes confi
 
 ## Workflow
 
+A legacy redraw starts with an approved source inventory and rebuilds every circuit as native EPLAN objects. A new design starts with verified R01 records. Use declarative generation for standard pages and an EplanSchematicDsl builder for complex circuits. Both paths pass the same release gate.
+
 ~~~mermaid
 flowchart LR
     A["Project standard and reference sheets"] --> B["Verified R01 input records"]
@@ -26,30 +28,50 @@ flowchart LR
 | Public search in the China and global regions, genuine 2D checks, and controlled library merges | [Data Portal workflow](references/03-dataportal-sync.md) |
 | Native project build, release gates, PDF delivery, automated reports, and restore checks | [Native workflow and QA](references/04-native-workflow-and-qa.md) |
 | Verified API behavior and placement pitfalls for Electric P8 workflows | [API playbook](references/05-eplan-api-playbook.md) |
-| Optional live EPLAN MCP bridge and EPLAN 2027 read-only audit scripts | [EPLAN MCP bridge](references/07-eplan-mcp-bridge.md) · [MCP audit scripts](runtime/eplan-mcp-scripts/README.md) |
 
-## Get started in three steps
+## Install on Windows
 
-Clone the skill under your agent's skills directory, run setup in PowerShell, then use the intake, part matching, and native project commands. [SKILL.md](SKILL.md)
+Clone a reviewed revision or unpack the release. Run the [cross-client installer](install-skill.ps1) from the skill source folder.
 
 ~~~powershell
-git clone https://github.com/SuperWater925/eplan-engineering-skill.git eplan-engineering
-Set-Location eplan-engineering
-.\setup.ps1 -InstallPythonDeps
-python scripts/generate_intake_template.py --output intake.xlsx
-python scripts/inspect_intake.py --workbook intake.xlsx --output intake-report.json
-.\runtime\local-bin\EplanApiLauncher.exe inspect project.elk inspect.json
+.\install-skill.ps1 -Clients all -DryRun
+.\install-skill.ps1 -Clients all -RunSetup
 ~~~
 
-Setup uses Python 3.10 or later and detects the local EPLAN installation. For EPLAN 2027, setup prefers the checksum-verified first-party binaries built from this repository. For EPLAN 2025 or 2026, it attempts a build of the API kit against the detected version. Local runtime files live under `runtime/local-bin/`. Use `.\setup.ps1 -DryRun` to review the plan and `.\setup.ps1 -Rebuild` to build from source. [Setup](setup.ps1) · [Build provenance](runtime/prebuilt/eplan2027/BUILD_PROVENANCE.md)
+| Client | `-Clients` | Default skill directory |
+| --- | --- | --- |
+| GPT (Codex) | `codex` | <code>~/&#46;codex/skills/eplan-engineering</code> or under `CODEX_HOME` |
+| Claude Code | `claude` | <code>~/&#46;claude/skills/eplan-engineering</code> or under `CLAUDE_CONFIG_DIR` |
+| Gemini (Antigravity) | `gemini` | <code>~/&#46;gemini/config/skills/eplan-engineering</code> |
 
-Excel commands require `openpyxl`. Use `--no-examples` to create a blank intake workbook. After entering verified formal records, add `--strict` to check the required sheets and their records. The inspector reads the workbook without saving or recalculating it.
+Use `-TargetDir` to choose the final skill directory and `-Force` to update an existing EPLAN skill copy. Open a new session in the client after installation. The installer reports its destination, local config path, and setup status. Upgrade backups go to `%LOCALAPPDATA%\eplan-engineering-skill\backups\` or the system temporary directory when `LOCALAPPDATA` is unset. Use `-BackupRoot` to select a location outside the client scan folders. Upgrades keep the newest two backups per client and remove legacy backup folders from the skills directory so the client finds a single `SKILL.md`. [Configuration and client discovery](references/06-config-and-sync.md)
 
-The examples use paths relative to the skill checkout. You can also run the scripts by their absolute paths from any project directory. The environment and catalog commands look for project settings from that working directory. [Configuration and installed copies](references/06-config-and-sync.md)
+`-RunSetup` uses Python 3.10 or later to detect EPLAN 2025, 2026, or 2027, create a local config, and prepare the native CLI and Python dependencies when a matching installation is available. The skill installs with the open R05 drawing defaults on computers without EPLAN. Select optional company assets with the [local config initializer](scripts/init_local_config.py).
+
+~~~powershell
+python scripts/init_local_config.py --auto --dry-run
+python scripts/init_local_config.py --auto --template $companyMaster --frame $companyFrame --parts-database $companyParts --output "$PWD/engineering-config.local.json"
+python scripts/preflight_env.py --config "$PWD/engineering-config.local.json"
+~~~
+
+Choose a `.zw1` or `.zw9` master, a `.fn1` frame, and an `.alk` parts database with its companion `.adb` directory. `--template-dir` can discover the master and frame in a given folder. Select the generated config with `--config` or `EPLAN_SKILL_CONFIG`.
+
+Setup prefers the checksum-verified first-party binaries for EPLAN 2027. It builds for the detected EPLAN installation on 2025 and 2026. Use `setup.ps1 -DryRun` to review the runtime deployment or `setup.ps1 -Rebuild` to build from source. [Runtime setup](setup.ps1) · [Build provenance](runtime/prebuilt/eplan2027/BUILD_PROVENANCE.md)
+
+Excel commands require `openpyxl`. Use `--no-examples` for a blank R01 workbook. Add `--strict` after entering verified formal records. The inspector reads the workbook without saving or recalculating it. You can call scripts by absolute path from any project directory, and the preflight and catalog tools discover project settings from that working directory.
+
+## Cold start on a new computer
+
+Run `install-skill.ps1 -Clients all -RunSetup` and use the matching local EPLAN installation and license. This workflow starts without an existing project, company master data, a parts database, or Data Portal macros.
+
+1. Create an isolated project using `create-seed --from-eplan-base` or an available `.zw9` basic project template. Pass `--frame templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1 --apply-frame` and `--forms templates/forms/STANDARD_PANEL_4COL.f18`. Use `--author` and `--company` to fill in project metadata as needed.
+2. Use `sync-articles` to populate `project.Articles` with matching public catalog records including dimensions, type designations, order numbers, and detailed `RT=6` `.ema` macros. `generate-pages` also fills gaps for matching catalog entries. Verify the type designation in column 4 of the embedded parts list on `/800`.
+3. If the Data Portal switch macro is unavailable, generate an offline industrial 2D switch faceplate with `create-2d-macro --representation schematic --category switch`. Use the resulting `RT=1` schematic macro and copy the report's `switchPortAnchors` directly into the `AutoNetwork` page specification. Generate all planned pages and verify the native project and PDF. [Native workflow and QA](references/04-native-workflow-and-qa.md)
 
 ## Run a script
 
 ~~~powershell
+python scripts/generate_intake_template.py --output intake.xlsx
 python scripts/partscheck_match.py --model 6GK5008-0BA10-1AB2 --brand SIE --region global --check-2d
 python scripts/partscheck_match.py --workbook intake.xlsx --output parts-plan.json --region cn --batch-partscheck --check-2d
 python scripts/partscheck_match.py --model NDR-120-24 --brand MW --check-2d --concurrency 6 --cache-file ../part-metadata.local.json --cache-ttl-hours 24
@@ -57,8 +79,10 @@ python scripts/query_catalog.py --brand INO --category harness
 python scripts/inspect_intake.py --workbook intake.xlsx --check-refs --strict
 python scripts/compile_intake_to_spec.py --workbook intake.xlsx --output project-spec.json
 .\runtime\local-bin\EplanApiLauncher.exe create-seed approved-master.zw1 working --keep-pages '=DEMO+c01/1'
-.\runtime\local-bin\EplanApiLauncher.exe generate-pages working/approved-master.elk project-spec.json generation.json --macro-cache ../macro-offsets.local.json
+.\runtime\local-bin\EplanApiLauncher.exe probe-geometry working/approved-master.elk geometry.json
+.\runtime\local-bin\EplanApiLauncher.exe generate-pages working/approved-master.elk project-spec.json generation.json --pages '=DEMO+c01/20'
 .\runtime\local-bin\EplanApiLauncher.exe verify-all working/approved-master.elk verification
+python scripts/qa_pdf_visual.py verification/project.pdf --output verification/visual.json
 .\runtime\local-bin\EplanApiLauncher.exe verify-panel-form working/approved-master.elk panel-form.json
 .\runtime\local-bin\EplanApiLauncher.exe audit project.elk native-audit.json
 .\runtime\local-bin\EplanApiLauncher.exe probe-panel project.elk panel.json
@@ -69,14 +93,23 @@ python scripts/qa_pdf_visual.py export.pdf --workers auto --output visual.json
 python scripts/normalize_2d_macro.py --check device.ema
 python scripts/diff_bom_procurement.py --inspect verification/inspect.json --workbook intake.xlsx --output procurement.json
 .\runtime\local-bin\EplanApiLauncher.exe build-reports working/approved-master.elk release --backup-zw1 --verify-restore --export-pdf
-python scripts/package_release.py --release-dir release --output-zip release.zip --release-name v1.1.0
-python scripts/inspect_release.py --release-dir release --manifest release/manifest.json --archive release.zip
+python scripts/release_gate.py --project working/approved-master.elk --plan project-spec.json --launcher runtime/local-bin/EplanApiLauncher.exe --output-dir delivery --delivery-mode full-release --workbook intake.xlsx
+python scripts/package_release.py --release-dir release --output-zip release.zip
+python scripts/inspect_release.py --release-dir delivery/deliverables --archive delivery/release.zip --delivery-mode full-release
 python scripts/privacy_audit.py --root .
 ~~~
 
-`--check-refs` checks formal records for foreign keys, power loops and duplicate PLC addresses within each station. Reconcile native inspection and the R01 workbook by exact order number and main cable. The packager writes the UTF-8 manifest, excludes activity locks and verifies the ZIP. Static inspection checks relative paths, sizes, SHA256 and evidence under `logs/`. Exit code `0` means the requested checks passed. [Delivery workflow](references/04-native-workflow-and-qa.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+`--check-refs` checks formal records for foreign keys, power loops and duplicate PLC addresses within each station. Reconcile native inspection and the R01 workbook by exact order number and main cable. The packager blocks activity locks, preserves EPLAN storage descriptors and checks the ZIP against the UTF-8 manifest. Static inspection checks relative paths, byte counts, SHA256 and recorded QA. [Delivery workflow](references/04-native-workflow-and-qa.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-Use your real master path and page names. Resolve review items in the compiled specification, then apply verified placements and endpoints on a working copy. Use `--pages` or `--cabinet` for scoped generation, and `export-pdf --pages` for a review of changed pages. Generation backs up the project by default. Use `--no-backup` when a separate recovery baseline is ready. [Example specification](templates/project-spec.example.json) · [Shared part catalog](catalog/verified-parts.json) · [Native workflow](references/04-native-workflow-and-qa.md)
+Use the actual master, frame, and full page names from the project. Resolve review items in the compiled specification, then use `--pages` to generate one representative circuit on its own working copy. Run `verify-all` and the PDF check before generating more pages. Generation backs up the project by default. Use `--no-backup` when a separate recovery baseline is ready. [Automatic 24 V example](templates/project-spec.example-auto-power.json) · [Five explicit page specifications](templates/project-spec.example.json) · [Native workflow](references/04-native-workflow-and-qa.md)
+
+## Delivery modes
+
+`design-review` checks the reviewed page plan, native `/800` panel layouts with embedded four-column legends where required, and an interactive PDF. `full-release` adds native reports, verified `.zw1` restore, verified `.zw9` rebuild, BOM reconciliation and static package inspection. Run `release_gate.py` for either mode. Import the company plot frame and approved report forms with `create-seed --frame` and `--forms`. [Delivery requirements](references/04-native-workflow-and-qa.md#设计审图与生产发布)
+
+## Drafting with text-only models
+
+For a text-only model such as a standard DeepSeek model, begin with the 24 V single-supply example and compile in `--layout-mode auto`. The native generator accepts reviewed declarative specs for twelve page families, including AC, drives, field wiring, safety, cabinet doors and equipment overviews. Use the native findings and PDF `repairHints` to correct geometry and connectivity. Vision-capable Claude, GPT, and Gemini models can also check spacing and legibility against the rendered pages. Pass the representative-page gates before expanding the batch. [Automatic layout inputs and checks](references/04-native-workflow-and-qa.md#原生几何与声明式自动布局)
 
 ## Customize for your project
 
@@ -95,5 +128,9 @@ Public matching sends model and brand queries to the selected Data Portal region
 The prebuilt files come entirely from the repository's public source and have a SHA256 manifest. Vendor assemblies, third-party dependencies, project files, part libraries, and credentials stay on the user's machine.
 
 For project-specific privacy checks, keep a UTF-8 blocklist outside the repository with one literal term per line. Run `python scripts/privacy_audit.py --root . --blocklist-file ../private-terms.local.txt`. Use `--extra-term` for an additional term in a single run.
+
+## Contributing back via PR
+
+If you encounter a schematic topology, page generator, 2D macro style, catalog part, gate rule, or EPLAN API capability that this skill does not yet support, build and verify it locally first, then open a sanitized Pull Request to `https://github.com/SuperWater925/eplan-engineering-skill` after passing `unittest` and `privacy_audit.py`. [Contributing](CONTRIBUTING.md)
 
 Distributed under the MIT license. [License](LICENSE)

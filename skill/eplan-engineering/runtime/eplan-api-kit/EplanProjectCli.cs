@@ -12,6 +12,7 @@ using Eplan.EplApi.DataModel.EObjects;
 using Eplan.EplApi.DataModel.MasterData;
 using Eplan.EplApi.HEServices;
 using Eplan.EplApi.System;
+using G = Eplan.EplApi.DataModel.Graphics;
 
 namespace EplanEngineering.Runtime
 {
@@ -22,52 +23,92 @@ namespace EplanEngineering.Runtime
             if (arguments.Length < 3)
                 throw new ArgumentException("Supply a command, input and output. Run the launcher with --help.");
             string command = arguments[0];
+            if (command == "run-builder")
+                return RunBuilder(platformBin, variantBin, arguments);
             if (!new[] { "inspect", "audit", "probe-panel", "export-pdf", "verify-all", "create-seed",
-                "verify-panel-form", "generate-pages", "build-reports", "render-dxf", "create-2d-macro" }.Contains(command))
+                "verify-panel-form", "generate-pages", "build-reports", "render-dxf", "create-2d-macro",
+                "probe-geometry", "sync-articles" }.Contains(command))
                 throw new ArgumentException("Unknown command: " + command);
-            int positionals = command == "generate-pages" ? 4 : command == "render-dxf" || command == "create-2d-macro" ? 5 : 3;
+            if (command == "create-seed" && arguments[1] == "--from-eplan-base")
+                arguments = new[] { command }.Concat(arguments.Skip(2)).Concat(new[] { "--from-eplan-base" }).ToArray();
+            bool implicitSeedSource = command == "create-seed" &&
+                (arguments.Length == 2 || arguments[2].StartsWith("--", StringComparison.Ordinal));
+            int positionals = implicitSeedSource ? 2 : command == "generate-pages" ? 4 :
+                command == "render-dxf" || command == "create-2d-macro" ? 5 : 3;
             if (arguments.Length < positionals)
                 throw new ArgumentException("Missing input or output for " + command + ". Run the launcher with --help.");
             string[] permitted;
             switch (command)
             {
                 case "export-pdf": permitted = new[] { "--scheme", "--pages" }; break;
-                case "verify-all": permitted = new[] { "--tasks", "--scheme" }; break;
-                case "create-seed": permitted = new[] { "--keep-pages", "--forms" }; break;
-                case "generate-pages": permitted = new[] { "--pages", "--cabinet", "--no-backup", "--macro-cache" }; break;
+                case "audit": permitted = new[] { "--delivery-mode", "--plan", "--expected-frame" }; break;
+                case "verify-all": permitted = new[] { "--tasks", "--scheme", "--delivery-mode", "--plan", "--expected-frame" }; break;
+                case "create-seed": permitted = new[] { "--keep-pages", "--empty-pages", "--forms", "--frame", "--apply-frame",
+                    "--from-eplan-base", "--project-name", "--author", "--editor", "--company", "--project-description" }; break;
+                case "generate-pages": permitted = new[] { "--pages", "--cabinet", "--no-backup", "--macro-cache",
+                    "--catalog", "--macro-dir" }; break;
+                case "sync-articles": permitted = new[] { "--spec", "--catalog", "--macro-dir" }; break;
                 case "build-reports": permitted = new[] { "--forms", "--export-pdf", "--scheme", "--backup-zw1",
-                    "--base-zw9", "--verify-restore" }; break;
+                    "--base-zw9", "--verify-restore", "--verify-base", "--allow-incomplete", "--plan" }; break;
                 case "render-dxf": permitted = new[] { "--scale", "--offset", "--create-page", "--no-backup" }; break;
+                case "create-2d-macro": permitted = new[] { "--style", "--category", "--representation" }; break;
+                case "probe-geometry": permitted = new[] { "--page", "--library", "--symbol", "--variant" }; break;
                 default: permitted = new string[0]; break;
             }
             var options = ParseOptions(arguments, positionals, permitted);
 
-            string input = Path.GetFullPath(arguments[1]);
+            string source = implicitSeedSource ? null : arguments[1];
+            bool discoverSeed = command == "create-seed" && AutoSeedSource(source, options.ContainsKey("--from-eplan-base"));
+            string input = discoverSeed ? null : Path.GetFullPath(source);
             string output = Path.GetFullPath(arguments[positionals - 1]);
-            bool archive = command == "create-seed" && String.Equals(Path.GetExtension(input), ".zw1", StringComparison.OrdinalIgnoreCase);
-            if ((!archive && !String.Equals(Path.GetExtension(input), ".elk", StringComparison.OrdinalIgnoreCase)) || !File.Exists(input))
-                throw new FileNotFoundException("A readable EPLAN .elk project is required.", input);
+            string extension = Path.GetExtension(input);
+            bool projectPair = String.Equals(extension, ".elk", StringComparison.OrdinalIgnoreCase);
+            bool seedArchive = command == "create-seed" && new[] { ".zw1", ".zw9" }.Contains(extension, StringComparer.OrdinalIgnoreCase);
+            if (!discoverSeed && ((!projectPair && !seedArchive) || !File.Exists(input)))
+                throw new FileNotFoundException(command == "create-seed"
+                    ? "A readable .elk, .zw1 or .zw9 seed source is required." : "A readable EPLAN .elk project is required.", input);
             string database = Path.ChangeExtension(input, ".edb");
-            if (!archive && !Directory.Exists(database))
+            if (projectPair && !Directory.Exists(database))
                 throw new DirectoryNotFoundException("The companion EPLAN .edb project directory is missing.");
             string suffix = command == "export-pdf" ? ".pdf" : ".json";
             bool directoryOutput = command == "verify-all" || command == "create-seed" || command == "build-reports";
+            string plan = Option(options, "--plan");
+            if (plan != null)
+            {
+                plan = Path.GetFullPath(plan);
+                string[] generated = command == "verify-all" ?
+                    new[] { "audit.json", "inspect.json", "verify-all.json", "probe-panel.json", "project.pdf" } :
+                    new[] { "build-reports.json", "project.pdf", "project.zw1", "project.zw9" };
+                if (directoryOutput ? generated.Any(name => Path.Combine(output, name).Equals(plan, StringComparison.OrdinalIgnoreCase)) :
+                    output.Equals(plan, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("The verification output must differ from the supplied page plan.");
+            }
             if ((!directoryOutput && !String.Equals(Path.GetExtension(output), suffix, StringComparison.OrdinalIgnoreCase)) ||
-                output.Equals(database, StringComparison.OrdinalIgnoreCase) ||
-                output.StartsWith(database + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                (projectPair && (output.Equals(database, StringComparison.OrdinalIgnoreCase) ||
+                output.StartsWith(database + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))))
                 throw new ArgumentException("Supply an output " + suffix + " path outside the project database.");
             EnsureOutputOutsideDatabase(directoryOutput ? Path.Combine(output, "output.json") : output);
             if (command == "create-seed")
                 CheckSeedDestination(input, output);
-            if (command == "generate-pages" || command == "build-reports" || command == "render-dxf")
+            if (command == "sync-articles" || command == "generate-pages")
+                CheckArticleReportPath(output, options);
+            if (command == "generate-pages" || command == "build-reports" || command == "render-dxf" || command == "sync-articles")
                 AuthorizeWorkingCopy(input, new JavaScriptSerializer());
-            if (command == "create-2d-macro")
+            if (command == "create-2d-macro" || command == "probe-geometry")
             {
                 EnsureOutputOutsideDatabase(input);
                 if ((File.GetAttributes(database) & FileAttributes.ReparsePoint) != 0)
                     throw new InvalidOperationException("Supply a direct EPLAN seed project directory.");
             }
 
+            MacroGeometry macroGeometry = null;
+            if (command == "create-2d-macro")
+            {
+                string specification = Path.GetFullPath(arguments[2]), macro = Path.GetFullPath(arguments[3]);
+                CheckMacroPaths(specification, macro, output);
+                macroGeometry = ReadMacroGeometry(specification, Option(options, "--style"), Option(options, "--category"),
+                                                  Option(options, "--representation"));
+            }
             var application = new EplApplication { EplanBinFolder = variantBin, QuietMode = EplApplication.QuietModes.ShowNoDialogs };
             application.Init("Basic", false, false);
             try
@@ -77,7 +118,9 @@ namespace EplanEngineering.Runtime
                     var manager = new ProjectManager();
                     string version = application.Version.ToString();
                     if (command == "create-seed")
-                        return CreateSeed(manager, input, output, archive, options, version);
+                        return CreateSeed(manager, discoverSeed ? DiscoverEplanBase() : input, output, options, version);
+                    if (command == "sync-articles")
+                        return SyncArticles(manager, input, output, options, version);
                     if (command == "generate-pages")
                         return GeneratePages(manager, input, Path.GetFullPath(arguments[2]), output, options, version);
                     if (command == "build-reports")
@@ -85,12 +128,16 @@ namespace EplanEngineering.Runtime
                     if (command == "render-dxf")
                         return RenderDxf(manager, input, arguments[2], Path.GetFullPath(arguments[3]), output, options, version);
                     if (command == "create-2d-macro")
-                        return Create2dMacro(manager, input, Path.GetFullPath(arguments[2]), Path.GetFullPath(arguments[3]), output, version);
+                        return Create2dMacro(manager, input, Path.GetFullPath(arguments[3]), output, version, macroGeometry);
+                    if (command == "probe-geometry")
+                        return ProbeGeometry(manager, input, output, options, version);
                     var project = manager.OpenProject(input, ProjectManager.OpenMode.ReadOnly, false);
                     if (project == null || !project.IsValid)
-                        throw new InvalidOperationException("EPLAN did not open the project read-only.");
+                        throw new InvalidOperationException("EPLAN did not open the project.");
                     try
                     {
+                        if (!project.IsReadOnly)
+                            throw new InvalidOperationException("EPLAN did not open the project read-only.");
                         var pages = project.Pages.Where(page => page.IsValid).ToArray();
                         if (command == "export-pdf")
                         {
@@ -111,7 +158,7 @@ namespace EplanEngineering.Runtime
                         {
                             var connections = new DMObjectsFinder(project).GetConnections(null).Where(connection => connection.IsValid).ToArray();
                             if (command == "audit")
-                                data = Audit(project, pages, connections, out result);
+                                data = Audit(project, pages, connections, options, out result);
                             else
                                 data = Inspect(project, pages, connections);
                         }
@@ -179,14 +226,17 @@ namespace EplanEngineering.Runtime
         {
             return new
             {
+                reportQuality = ReadReportQuality(project, pages),
                 pages = pages.Select(page => new
                 {
                     page = page.Name,
                     type = page.PageType.ToString(),
                     title = Read(() => page.Properties.PAGE_NOMINATIOMN),
-                    frame = Read(() => page.PlotFrame.Name),
+                    frame = ReadPageFrameName(page),
                     scale = Read(() => page.Properties.PAGE_SCALE),
                     size = Coordinates(page.Size),
+                    drawingPlacementCount = page.AllPlacements.Count(item => item.IsValid &&
+                        (item is G.Line || item is G.Rectangle || item is G.Arc || item is G.PolyLine)),
                     reportForm = page.ReportBlock == null ? null : Read(() => page.ReportBlock.FormName),
                     devices = page.Functions.Where(function => function.IsValid).Select(Device).ToArray(),
                     interruptionPoints = page.AllPlacements.OfType<InterruptionPoint>().Where(item => item.IsValid).Select(item => new
@@ -212,6 +262,7 @@ namespace EplanEngineering.Runtime
 
         private static object ProbePanel(Project project, Page[] pages)
         {
+            var macroEvidence = new Dictionary<string, PanelMacroReadback>(StringComparer.OrdinalIgnoreCase);
             var panelPages = pages.Where(page => page.PageType == DocumentTypeManager.DocumentType.PanelLayout ||
                 page.Functions.Any(function => Symbol(function) == "PAN" || Symbol(function) == "PANP")).ToArray();
             var panelPartNumbers = new HashSet<string>(panelPages.SelectMany(page => page.Functions)
@@ -222,10 +273,12 @@ namespace EplanEngineering.Runtime
             {
                 pages = panelPages.Select(page => new
                 {
-                    page = page.Name, frame = Read(() => page.PlotFrame.Name),
+                    page = page.Name, frame = ReadPageFrameName(page),
                     scale = Read(() => page.Properties.PAGE_SCALE),
                     panels = page.Functions.Where(item => Symbol(item) == "PAN").Select(PanelObject).ToArray(),
                     articlePlacements = page.Functions.Where(item => Symbol(item) == "PANP").Select(PanelObject).ToArray(),
+                    panelOutlineEvidence = page.Functions.Where(item => Symbol(item) == "PANP")
+                        .Select(item => PanelOutline(item, macroEvidence)).ToArray(),
                     macroBoxes = page.AllPlacements.OfType<MacroBox>().Where(item => item.IsValid).Select(
                         item => new { objectId = Id(item), location = Coordinates(item.Location) }).ToArray()
                 }).ToArray(),
@@ -237,37 +290,58 @@ namespace EplanEngineering.Runtime
             };
         }
 
-        private static object ReadPanelMacro(Project project, string reference)
+        private sealed class PanelMacroReadback
         {
+            public string reference, status, detail;
+            public int[] representationTypes = new int[0], articlePlacementVariants = new int[0];
+        }
+
+        private static PanelMacroReadback ReadPanelMacro(Project project, string reference)
+        {
+            var result = new PanelMacroReadback { reference = reference, status = "unsupportedLocalPath" };
             try
             {
+                string installed = PathMap.SubstitutePath("$(MD_MACROS)");
                 string path = PathMap.SubstitutePath(reference);
                 if (!Path.IsPathRooted(path))
-                    path = Path.Combine(PathMap.SubstitutePath("$(MD_MACROS)"), path);
+                    path = Path.Combine(installed, path);
                 if (!Path.IsPathRooted(path) || path.StartsWith("\\\\", StringComparison.Ordinal) ||
                     !String.Equals(Path.GetExtension(path), ".ema", StringComparison.OrdinalIgnoreCase))
-                    return new { reference, status = "unsupportedLocalPath" };
+                    return result;
                 path = Path.GetFullPath(path);
                 if (new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network)
-                    return new { reference, status = "networkMacroNotRead" };
-                if (!File.Exists(path))
-                    return new { reference, status = "missing" };
+                { result.status = "networkMacroNotRead"; return result; }
+                string extra = Environment.GetEnvironmentVariable("EPLAN_PANEL_MACRO_ROOTS") ?? "";
+                var localRoots = extra.Split(new[] { Path.PathSeparator }, StringSplitOptions.RemoveEmptyEntries)
+                    .Concat(new[] { installed, Path.GetDirectoryName(project.ProjectLinkFilePath) });
+                if (!localRoots.Where(root => !String.IsNullOrWhiteSpace(root) && Path.IsPathRooted(root))
+                    .Any(root => path.StartsWith(Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) +
+                        Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                { result.status = "externalLibraryNotRead"; return result; }
+                if (!File.Exists(path)) { result.status = "missing"; return result; }
+                if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return result;
+                for (var folder = new DirectoryInfo(Path.GetDirectoryName(path)); folder != null; folder = folder.Parent)
+                    if ((folder.Attributes & FileAttributes.ReparsePoint) != 0) return result;
                 // Native read without placement works for a locally available macro under a read-only project.
                 using (var macro = new WindowMacro())
                 {
                     macro.Open(path, project, false);
                     var types = macro.RepresentationTypes;
                     var type2d = WindowMacro.Enums.RepresentationType.ArticlePlacement;
-                    return new { reference, status = "read", representationTypes = types.Select(type => (int)type).ToArray(),
-                        articlePlacementVariants = types.Contains(type2d) ? macro.GetVariants(type2d) : new int[0] };
+                    result.status = "read";
+                    result.representationTypes = types.Select(type => (int)type).ToArray();
+                    if (types.Contains(type2d)) result.articlePlacementVariants = macro.GetVariants(type2d);
                 }
             }
-            catch (ArgumentException ex) { return new { reference, status = "unreadable", detail = ex.Message }; }
-            catch (IOException ex) { return new { reference, status = "unreadable", detail = ex.Message }; }
-            catch (BaseException ex) { return new { reference, status = "unreadable", detail = ex.Message }; }
+            catch (ArgumentException ex) { result.status = "unreadable"; result.detail = ex.Message; }
+            catch (IOException ex) { result.status = "unreadable"; result.detail = ex.Message; }
+            catch (UnauthorizedAccessException ex) { result.status = "unreadable"; result.detail = ex.Message; }
+            catch (BaseException ex) { result.status = "unreadable"; result.detail = ex.Message; }
+            return result;
         }
 
-        private static object Audit(Project project, Page[] pages, Connection[] connections, out int exit)
+        private static object Audit(Project project, Page[] pages, Connection[] connections,
+            Dictionary<string, string> options, out int exit)
         {
             var functions = pages.SelectMany(page => page.Functions).Where(item => item.IsValid).ToArray();
             var wireConnections = connections.Where(connection => Read(() => connection.RepresentationType) == "Circuit" &&
@@ -293,6 +367,10 @@ namespace EplanEngineering.Runtime
                 }
             }
 
+            var geometry = AuditGeometry(pages, functions, wireConnections, pinSet);
+            var deliverables = InspectDeliverables(project, pages, options, connections);
+            var standards = AuditDrawingStandards(pages, functions, wireConnections,
+                Option(options, "--expected-frame"), Option(options, "--delivery-mode") != null);
             var mainCables = functions.OfType<Cable>().Where(item => item.IsMainFunction).ToArray();
             var zeroCables = mainCables.Where(item => !cableSet.Contains(item.Name)).Select(Device).ToArray();
             var duplicateCables = mainCables.GroupBy(item => item.Name, StringComparer.Ordinal).Where(group => group.Count() > 1)
@@ -305,7 +383,8 @@ namespace EplanEngineering.Runtime
                 .Select(pin => new { device = Device(pin.item), index = pin.index, pin = pin.pin })).ToArray();
 
             var terminals = functions.OfType<Terminal>().Where(item => item.IsPlaced &&
-                item.Page.PageType == DocumentTypeManager.DocumentType.Circuit && !IsSpare(item));
+                item.Page.PageType == DocumentTypeManager.DocumentType.Circuit && !IsSpare(item) &&
+                !geometry.UnusedAuxiliaryObjectIds.Contains(Id(item)));
             var incompleteTerminals = terminals.Select(item =>
                 new { item, internalCount = item.InternalConnections.Length, externalCount = item.ExternalConnections.Length,
                     nativeBridges = CountTerminalJumpers(item) })
@@ -316,6 +395,8 @@ namespace EplanEngineering.Runtime
                         return !cablePins.Contains(PinKey(item.item, 0));
                     if (item.item.Pins.Length == 1 && symbol == "PLCCP")
                         return !pinSet.Contains(PinKey(item.item, 0));
+                    if (symbol == "X2_NB" && item.item.Pins.Length >= 2 && item.nativeBridges.GetValueOrDefault() > 0)
+                        return !pinSet.Contains(PinKey(item.item, 0)) || !pinSet.Contains(PinKey(item.item, 1));
                     return item.internalCount == 0 || item.externalCount == 0;
                 })
                 .Select(item => new { device = Device(item.item), item.internalCount, item.externalCount, item.nativeBridges }).ToArray();
@@ -340,18 +421,39 @@ namespace EplanEngineering.Runtime
                 wireConnections.Length == 0;
             int findings = zeroCables.Length + duplicateCables.Length + missingCableTypes.Length + openBreakers.Length +
                 incompleteTerminals.Length + unpaired.Length + wrongStar.Length + macros.Length + missingParts.Length +
-                (emptySchematicGraph ? 1 : 0);
+                (emptySchematicGraph ? 1 : 0) + geometry.Findings + standards.Findings + deliverables.requiredFailures;
             exit = findings == 0 ? 0 : 2;
             return new
             {
                 counts = new { pages = pages.Length, connections = connections.Length, circuitConnections = wireConnections.Length,
-                    mainCables = mainCables.Length, findings },
+                    mainCables = mainCables.Length, findings,
+                    openDevicePins = geometry.OpenDevicePins.Length, floatingFunctions = geometry.FloatingFunctions.Length,
+                    outOfFramePlacements = geometry.OutOfFramePlacements.Length, nearMissPins = geometry.NearMissPins.Length,
+                    missingPageTitles = geometry.MissingPageTitles.Length, multiplePowerSuppliesPerPage = geometry.Multiple24VSupplies.Length,
+                    unavailablePageFrames = geometry.UnavailablePageFrames.Length,
+                    unreadablePlacementBounds = geometry.UnreadablePlacementBounds.Length,
+                    unusedAuxiliaryPins = geometry.UnusedAuxiliaryPins.Length,
+                    inconsistentPlotFrames = standards.InconsistentPlotFrames.Length,
+                    missingTitleBlockFields = standards.MissingTitleBlockFields.Length,
+                    pageBandViolations = standards.PageBandViolations.Length,
+                    visibleNamePrefixMismatches = standards.VisibleNamePrefixMismatches.Length,
+                    wireColorMismatches = standards.WireColorMismatches.Length,
+                    cableCoreOverrides = standards.CableCoreOverrides.Length },
                 passed = findings == 0, zeroSchematicConnections = emptySchematicGraph,
                 zeroConn = zeroCables, dupMainCables = duplicateCables, openBrkPins = openBreakers,
                 singleSideTerms = incompleteTerminals, unpairedIP = unpaired, interruptionStarMismatch = wrongStar,
                 MacroBox = macros, missingPartNr = missingParts, FUNC_CABLETYPE = missingCableTypes,
                 PAN = panels, PANP = articlePlacements,
-                scope = "Saved circuit connections; findings require review of intended spare/unused engineering points and approved topology."
+                openDevicePins = geometry.OpenDevicePins, floatingFunctions = geometry.FloatingFunctions,
+                outOfFramePlacements = geometry.OutOfFramePlacements, nearMissPins = geometry.NearMissPins,
+                missingPageTitles = geometry.MissingPageTitles, multiplePowerSuppliesPerPage = geometry.Multiple24VSupplies,
+                unavailablePageFrames = geometry.UnavailablePageFrames, unreadablePlacementBounds = geometry.UnreadablePlacementBounds,
+                unusedAuxiliaryPins = geometry.UnusedAuxiliaryPins,
+                inconsistentPlotFrames = standards.InconsistentPlotFrames, missingTitleBlockFields = standards.MissingTitleBlockFields,
+                pageBandViolations = standards.PageBandViolations, visibleNamePrefixMismatches = standards.VisibleNamePrefixMismatches,
+                wireColorMismatches = standards.WireColorMismatches, cableCoreOverrides = standards.CableCoreOverrides,
+                deliverables,
+                scope = "Saved circuit connections and native placement geometry. Near misses are diagnostic, not inferred connections."
             };
         }
 
@@ -387,6 +489,12 @@ namespace EplanEngineering.Runtime
                    !(function is PlugStrip) && !(function is Shield) && !IsSpare(function);
         }
 
+        private static string ReadPageFrameName(Page page)
+        {
+            try { return Read(() => page.PlotFrame.Name); }
+            catch (DataModelException) { return ""; }
+        }
+
         private static string Read(Func<object> get)
         {
             try { return Convert.ToString(get(), CultureInfo.InvariantCulture) ?? ""; }
@@ -408,7 +516,8 @@ namespace EplanEngineering.Runtime
             {
                 objectId = Id(item), name = item.Name, visibleName = Read(() => item.VisibleName),
                 page = item.Page.Name, symbol = Symbol(item), category = Read(() => item.FunctionCategory),
-                main = item.IsMainFunction, location = Coordinates(item.Location),
+                main = item.IsMainFunction, placed = item.IsPlaced, template = item.IsTemplate,
+                location = Coordinates(item.Location),
                 articlePartNr = Read(() => item.Properties.FUNC_ARTICLE_PARTNR[1]),
                 articleReferences = articleReferences.Select(article => article.PartNr).ToArray(),
                 articleReferenceDetails = articleReferences.Select(article => new
@@ -430,6 +539,7 @@ namespace EplanEngineering.Runtime
             {
                 partNr = item.PartNr,
                 variant = item.VariantNr,
+                typeNumber = Read(() => item.Properties.ARTICLE_TYPENR),
                 orderNumber = Read(() => item.Properties.ARTICLE_ORDERNR),
                 macro = Read(() => item.Properties.ARTICLE_MACRO),
                 groupSymbolMacro = Read(() => item.Properties.ARTICLE_GROUPSYMBOLMACRO),

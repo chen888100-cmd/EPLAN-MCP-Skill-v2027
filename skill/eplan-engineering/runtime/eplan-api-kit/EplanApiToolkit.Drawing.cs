@@ -86,10 +86,9 @@ namespace EplanEngineering.Runtime
             {
                 bool isMain = index == 0;
                 double y = isMain ? topY : bottomY;
-                var cable = new Cable();
-                cable.Create(page, Variant(project, "CABDL", 0), new PointD(x - 2.4, y), new PointD(x + 2.4, y));
-                cable.Name = fullTag;
-                cable.IsMainFunction = isMain;
+                ConnectionDefinitionPoint point;
+                var cable = CreateCableDefinitionWithCrossing(project, page, fullTag,
+                    new PointD(x - 2.4, y), new PointD(x + 2.4, y), isMain, out point);
                 cable.SwitchLocalPropertyPlacements(true);
                 foreach (var placement in cable.PropertyPlacements.ToArray())
                     placement.Remove();
@@ -108,10 +107,13 @@ namespace EplanEngineering.Runtime
                     var tagProperty = new AnyPropertyId { AsInt = 20010 };
                     ShowProperty(cable, tagProperty, new PointD(6.6, 2.6), 1.5, G.TextBase.JustificationType.TopLeft);
                 }
-                var point = (ConnectionDefinitionPoint)SymbolReference.Create(Variant(project, "CDP", 0), page);
-                point.Location = new PointD(x, y);
-                point.Name = fullTag;
-                point.IsMainFunction = false;
+                if (point == null)
+                {
+                    point = (ConnectionDefinitionPoint)SymbolReference.Create(Variant(project, "CDP", 0), page);
+                    point.Location = new PointD(x, y);
+                    point.Name = fullTag;
+                    point.IsMainFunction = false;
+                }
                 cores.Add(point, (index + 1).ToString(CultureInfo.InvariantCulture));
             }
             return main;
@@ -204,6 +206,9 @@ namespace EplanEngineering.Runtime
                         @"\b(CAT\s*[5678][A-Z]?|PROFINET|ETHERNET|RJ45|PATCHCORD)\b", RegexOptions.IgnoreCase);
                 PointD point;
                 if (!network || !networkPoints.TryGetValue(Tuple.Create(cable.Name, cable.Page.Name), out point))
+                    continue;
+                var visibleLabels = cable.PropertyPlacements.Where(item => item.IsVisible).ToArray();
+                if (visibleLabels.Length == 1 && visibleLabels[0].DisplayedProperty.AsInt == 20010)
                     continue;
                 cable.SwitchLocalPropertyPlacements(true);
                 foreach (var label in cable.PropertyPlacements.Where(item => item.DisplayedProperty.AsInt == 20010 && item.IsVisible))

@@ -2,7 +2,7 @@
 
 本目录提供两个**纯只读（`@writes false`）**的 Roslyn 热编译 C# 脚本，配合可选的实时 `eplan-mcp` 宿主（基于上游 MIT 项目 [Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp) 及性能优化分支 [chen888100-cmd/EPLAN-MCP-Skill-v2027](https://github.com/chen888100-cmd/EPLAN-MCP-Skill-v2027)）通过 `eplan_script_run` 在 **EPLAN Electric P8 2027** 会话中一次返回结构化 JSON，用于减少多轮探针编译并防止原理图中断点错配或图元压字。
 
-> 详细五阶段协同映射与避坑规则见 [EPLAN MCP 协同桥接](../../references/07-eplan-mcp-bridge.md)。
+> 详细五阶段协同映射与避坑规则见 [EPLAN MCP 协同桥接](../../references/09-eplan-mcp-bridge.md)。
 
 ## 脚本清单
 
