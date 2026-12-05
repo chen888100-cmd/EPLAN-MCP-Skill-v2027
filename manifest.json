@@ -13,8 +13,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6149,
-      "sha256": "dfdde46d4734a8b372c7164f250af69feaafadad5ada2e341935b544a9145d45"
+      "bytes": 6175,
+      "sha256": "90397baf7f642e1f3f906fad741ad5a1472282f963efeec7369db3d11edd07d4"
     },
     {
       "path": "configs/antigravity_mcp_config.json",
@@ -1668,8 +1668,8 @@
     },
     {
       "path": "skill/eplan-engineering/CHANGELOG.md",
-      "bytes": 9963,
-      "sha256": "1d481c05757f976348034da4f0618ee941fe6a0e1c2f9267a82e12418ab7142e"
+      "bytes": 22868,
+      "sha256": "b406f051572f2ace535f8d56fada8e9613388762b35ee818d73053311a845fe3"
     },
     {
       "path": "skill/eplan-engineering/CONTRIBUTING.md",
@@ -1683,13 +1683,13 @@
     },
     {
       "path": "skill/eplan-engineering/README.md",
-      "bytes": 12731,
-      "sha256": "130af0b9d19e889914dab40d75f4fb257f9a4bc7f8874b0113f9397723e6398b"
+      "bytes": 14341,
+      "sha256": "4e0719e740568ec7182aba8589e0881a18cdfe8b928a4ca7c0f379f5c596a03b"
     },
     {
       "path": "skill/eplan-engineering/README_EN.md",
-      "bytes": 14748,
-      "sha256": "3709fc068589fa32bcb081c9410ccbe3788069f276dba3bf0f9ee692f15bd976"
+      "bytes": 16515,
+      "sha256": "9e928c4f7146eb669e3081170f1b957843a9bc242ac126fbe2cc80d6ccd0f28a"
     },
     {
       "path": "skill/eplan-engineering/SECURITY.md",
@@ -1698,13 +1698,18 @@
     },
     {
       "path": "skill/eplan-engineering/SKILL.md",
-      "bytes": 24122,
-      "sha256": "480654360006e1c6ed2401437a1a20e93c6f88be35e44b214f35fc61d3a0d0a4"
+      "bytes": 19043,
+      "sha256": "af0cfff762ffeaa987153a1e9a377c28d35acb01309e7b2b5aec57d2d0e85a70"
     },
     {
       "path": "skill/eplan-engineering/agents/openai.yaml",
       "bytes": 465,
       "sha256": "e47d9778955659e835d879b37c428ede3a03acb35b89c08942a256fae7f7cc54"
+    },
+    {
+      "path": "skill/eplan-engineering/catalog/brand-pinout-presets.json",
+      "bytes": 69806,
+      "sha256": "80d62a64bab9ef1f353a033f22a58346c70026f02b75910ddcd889bbb397c909"
     },
     {
       "path": "skill/eplan-engineering/catalog/starter-bom.json",
@@ -1713,8 +1718,8 @@
     },
     {
       "path": "skill/eplan-engineering/catalog/symbol-pin-cheatsheet.json",
-      "bytes": 54076,
-      "sha256": "30de7b7f4b3da17c678d133b35feba129a61ddf2f9ca953ff755b05248a9b38e"
+      "bytes": 58327,
+      "sha256": "ee81c38a3c1323633a45289b817d6f0835de58317c00845420e8924b716e310f"
     },
     {
       "path": "skill/eplan-engineering/catalog/verified-parts.json",
@@ -1728,13 +1733,23 @@
     },
     {
       "path": "skill/eplan-engineering/examples/r05-builder-example.cs",
-      "bytes": 1647,
-      "sha256": "fd20c50dd6d8c2c71eebdc78b219e996955dad3a8d300f38a2094cd3d415d602"
+      "bytes": 1750,
+      "sha256": "47b8e2cd7af78818635815ada9d88489199d171125646294d25ad2cfd5c216e1"
+    },
+    {
+      "path": "skill/eplan-engineering/examples/r05-constructor-builder.cs",
+      "bytes": 13208,
+      "sha256": "e4de5e3d96771a462c11a730b7264e1a9516291569620fcf4e541194c88b85d8"
+    },
+    {
+      "path": "skill/eplan-engineering/examples/r05-full-reference-builder.cs",
+      "bytes": 58274,
+      "sha256": "30dcdddf336f9bf67ac7c8b86903dd975fd296a7e0f11a9adba986d1c1fd8fdd"
     },
     {
       "path": "skill/eplan-engineering/examples/r05-reference/README.md",
-      "bytes": 8640,
-      "sha256": "cc4e510d9c6ba763ca65a423ef97ba493994b483528de40c6c2883924bd9ff4f"
+      "bytes": 14422,
+      "sha256": "497d4f8855ecf371c7717dd3cf5214b9644e32a1ec23009b93e08895e68812bc"
     },
     {
       "path": "skill/eplan-engineering/examples/r05-reference/export_reference_previews.py",
@@ -1808,13 +1823,13 @@
     },
     {
       "path": "skill/eplan-engineering/references/00-engineering-mindset.md",
-      "bytes": 12944,
-      "sha256": "6227d94339486a9df3469076928344fcdd8ae9204c2fb1aeb4e927f16f12d2d9"
+      "bytes": 11976,
+      "sha256": "6efa6d9eafbdef51fb4a0ac5da2e20f8fa61b75e6d1992a87bbbe301531cf457"
     },
     {
       "path": "skill/eplan-engineering/references/01-drawing-standards.md",
-      "bytes": 26925,
-      "sha256": "66bf464c6d27761d166e0ae9dc2de931b77cb4756cc297f1906305165e76474c"
+      "bytes": 26982,
+      "sha256": "96524c985cdb46c7fc3cf383cf1ccb6c98ac2a87824c0aaead53e4188ed1a70f"
     },
     {
       "path": "skill/eplan-engineering/references/02-excel-intake-schema.md",
@@ -1823,13 +1838,13 @@
     },
     {
       "path": "skill/eplan-engineering/references/03-dataportal-sync.md",
-      "bytes": 13126,
-      "sha256": "54a3cdd3cec7cbc8c9c9421a22bb0e0ff326fb886ee2154e3adb6e1f50c7f85b"
+      "bytes": 13410,
+      "sha256": "578f475dfb7894404720840c1c55d36ca99c03968c49f79172df5d533adbf403"
     },
     {
       "path": "skill/eplan-engineering/references/04-native-workflow-and-qa.md",
-      "bytes": 37681,
-      "sha256": "5fc600a801ef82577aefeb411af46fe6167fa8a80476240b6e41343fc22cdd7c"
+      "bytes": 38722,
+      "sha256": "c2fb00d653e5258bb7fc5f710af6bf1f6853518a2b7cb5c9b5d51cfd6f08e1c9"
     },
     {
       "path": "skill/eplan-engineering/references/05-eplan-api-playbook.md",
@@ -1843,8 +1858,8 @@
     },
     {
       "path": "skill/eplan-engineering/references/07-dsl-circuit-blocks.md",
-      "bytes": 11051,
-      "sha256": "78bc9d6ba6689e002136baf54bd45bdd815dca456b3b1f2d7af0cc5ca5e74278"
+      "bytes": 30459,
+      "sha256": "548659710ecd973f14e45c74734b57e5b368262091f16c017cd6b8add548c765"
     },
     {
       "path": "skill/eplan-engineering/references/08-symbol-cheatsheet-and-starter-bom.md",
@@ -1948,8 +1963,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiLauncher.cs",
-      "bytes": 11662,
-      "sha256": "85d8ae69e950841f13f46a423739663304adad6dee50e2ea4e616daf97014238"
+      "bytes": 11955,
+      "sha256": "fca6eb46fe6b4ee09fb22f183a27bc8384f134ccead68281ccf64df991234a2c"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiLauncher.exe.config",
@@ -1963,8 +1978,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.Drawing.cs",
-      "bytes": 20545,
-      "sha256": "279b4bbc88762930c37487e4217770461aeaf0ca69df2eececfa31664f9336cf"
+      "bytes": 21927,
+      "sha256": "983032b2fa0c9ba000a20c20b58fa3a2534a5fa42f7d3c2f14253b60b66dc55e"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.Dxf.cs",
@@ -1973,13 +1988,23 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanApiToolkit.cs",
-      "bytes": 27003,
-      "sha256": "3d63be72328f58f1426ef6d622dc5de791ef24a7c401629d0b2e1e6a65b79c75"
+      "bytes": 39677,
+      "sha256": "044b81e8925cb3c2bbcb50f5086b1c6377dcf609a4c71337bcffea4ccc8dba92"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.AuditGeometry.cs",
       "bytes": 49017,
       "sha256": "296c46d8167e8a683788a7e2811532c3c9a2c8f1eb5fbf157b524b6efb3e2a8e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.AutoForms.cs",
+      "bytes": 38727,
+      "sha256": "b8fa58a4ab03e5ccea0eb49324c43be9a3da55987fae7ce5b47b50d4470e72d3"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.BuildProjectDsl.cs",
+      "bytes": 10406,
+      "sha256": "65310c7303c3399dd9250f85a49900babf169d2075c0bf18ee5b9f814c192bd7"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.CableTerminalRoles.cs",
@@ -1988,13 +2013,13 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Commands.cs",
-      "bytes": 49443,
-      "sha256": "9e0ca03a43a870f4d818d372285f8bff4a10ca73ac836c3a019a6a0bb2896a1d"
+      "bytes": 54381,
+      "sha256": "f71d17576b99d4604648bb010e6fe485a152fd2b2f704cb9e1046c3221bc9144"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Deliverables.cs",
-      "bytes": 17517,
-      "sha256": "6768f97eee4a333fbf4745d039541ec74b7f2ccc4e26883013eaf5da08c095a2"
+      "bytes": 29289,
+      "sha256": "6cf1d96790893f504587aba9baf4e9450b69b7a584d12e5211686fa7291958a9"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.DrawingStandards.cs",
@@ -2008,13 +2033,13 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.ProjectArticles.cs",
-      "bytes": 27614,
-      "sha256": "9b8c7cdc3def92c05467f5e75f303af46e04bf826dc79c29cb03e0ca9795f348"
+      "bytes": 88352,
+      "sha256": "25e5c1f8d03150b12d9cc3befc006e5da9cfaae0fffbf3cba9100c34efb321f3"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.R05Gates.cs",
-      "bytes": 32884,
-      "sha256": "e4c2fcd8f3772c5642816e96c4e96b01cc1ad7662b4b6d6cfc07e7efa6a4e9ac"
+      "bytes": 40859,
+      "sha256": "2daedc50eca7865035ff6f1d95dfaf1744c646fe90b524f9d85afd50216d2837"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Release.cs",
@@ -2028,8 +2053,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.RunBuilder.cs",
-      "bytes": 10053,
-      "sha256": "aa63d0fd02b0d00a577e347b956a43fabe0a8aeb01a1cbdab1e9192cda033d01"
+      "bytes": 12399,
+      "sha256": "6bd7f95bd4004960b7b784383fe4a38331bbad04d764eb60fcaffc981031190f"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.Topology.cs",
@@ -2038,13 +2063,43 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanProjectCli.cs",
-      "bytes": 37452,
-      "sha256": "14e42f0db40fb64efe55596776c3faa25aabae12de0a50a404ec51227923aaf6"
+      "bytes": 38041,
+      "sha256": "0d43b15fac604a345abaa702a59402639d04d8ca6081f8f2a560f7c7bde107aa"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.AutoBalanceAndHydrate.cs",
+      "bytes": 69271,
+      "sha256": "764d606612df6b1cd3c53036b12f5cc26a1282427049838faca840d987eb64f0"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.CircuitBlocks.cs",
-      "bytes": 75011,
-      "sha256": "44cf62f4f17b4641b4facab0432acea065da73d95ca91c9e506dd8015ce95565"
+      "bytes": 79744,
+      "sha256": "70ef08eddd4319e9ed436a238ad535065e880f45e816d0e8b9e5c5e8488e4d59"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.DriveAndPowerBuilder.cs",
+      "bytes": 217031,
+      "sha256": "e11af01b269b72f669a02a82c7859e49d267ae01635bed67aedff278da5f286d"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.FieldLoopBuilder.cs",
+      "bytes": 107166,
+      "sha256": "ff2e9fc8faa16957ba21fccf0d3b56ce1b40da11b9b8b870ecbf38a0ecbfdc93"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.FieldMechanismBuilder.cs",
+      "bytes": 121772,
+      "sha256": "f68ff54720bd0d6934d8115f74702be2490b8146c3d811c94e91a0f074f1eec8"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.HeatingZoneBuilder.cs",
+      "bytes": 68942,
+      "sha256": "2ed6b81278d310feb97c04563ac4f8804364dbc0230c379923f580816cef4312"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.InterCabinetAndOverview.cs",
+      "bytes": 115616,
+      "sha256": "3ad2619b7f7d0b8674644348b05ceb44eb12ae139ecef85aca04e34f85bbc83a"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.Layout.cs",
@@ -2052,19 +2107,64 @@
       "sha256": "f7c7728139f166d38a57178e82922b3c93949373a7dd3a018580a6cc7cd1016b"
     },
     {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.NetworkAndFinish.cs",
+      "bytes": 164132,
+      "sha256": "14e3fee1b86d394e714c4e30be58e8f2190af5476f90b3a4c2917c32bca355eb"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.OperatorAndDoorBuilder.cs",
+      "bytes": 168453,
+      "sha256": "6b26992926ca990af2ab1f00da81327a914ed71b882379ca221c1fca6fcbf897"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.PanelBuilder.cs",
+      "bytes": 139108,
+      "sha256": "effe4279a65ca14dc7ef1826ca299cde8d24432e0fcf848a908f9cc2a7c1c0a3"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.PlcBuilder.cs",
+      "bytes": 136629,
+      "sha256": "17e7713dd05110a7b1f799d399736d11daf63530fcf8995da50d81cf8ba47e28"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.PowerUtilityAndHarnessBuilder.cs",
+      "bytes": 136912,
+      "sha256": "e7b2f749369d6f68996b2d5ed0280553f418a92bd56bdc955e10879a44bca68e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.ProjectOrchestrator.cs",
+      "bytes": 212222,
+      "sha256": "a2be04534e326790658ee96f9953677e6ebc82c1c471aac3de83a5513dd06dd9"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.RackBackboneAndOverviewBuilder.cs",
+      "bytes": 147011,
+      "sha256": "a522798a18bc47fdbd4373f914bfd9e4df6335c217a7fa12d1e3e4304432c48e"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.SafetyBuilder.cs",
+      "bytes": 156492,
+      "sha256": "700be3c80fc923af01fefb820d9ae8114f8b8d166fa049ac9ce30e0540a4d9b3"
+    },
+    {
+      "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.StandardReportsBuilder.cs",
+      "bytes": 89588,
+      "sha256": "ae88d5e5c01bd2dd19639d2ab870e191e92a4a5b41d4a9b06a1ed74aea72d073"
+    },
+    {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanSchematicDsl.cs",
-      "bytes": 28261,
-      "sha256": "e7aeb3c5b781e37366adea144d6e6a14f0ebf82a5a52bda814915beff6cb130c"
+      "bytes": 34921,
+      "sha256": "41baf9e9553e179d3f9c9aaeb2559c8428e8271831a54da06c7250fe30da62e8"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.Auto.cs",
-      "bytes": 38710,
-      "sha256": "887ac2b534d45dbd39a55ebaed31b1ff2fca76acbc59b6114edffb7b707dd054"
+      "bytes": 45451,
+      "sha256": "cdac5d43bf653235ed88d37b90e0a6d9e56d4b6d16a36a0cd20661c488a46991"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.AutoCircuit.cs",
-      "bytes": 17362,
-      "sha256": "d8e16d1fada527fbab8f8036fc8360185a3432164c3d34d656b78124619ccf8c"
+      "bytes": 26762,
+      "sha256": "1e95add0fa5f12edc094bdc8c98e67bd3b8fa09f24fe5e6cfbab361bfcaa7947"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.AutoNetwork.cs",
@@ -2073,13 +2173,13 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.AutoPanel.cs",
-      "bytes": 22180,
-      "sha256": "983036e71d81f44bbf69868ce9b42ffdf39e6b22a44a073337c0ee04590268d2"
+      "bytes": 53201,
+      "sha256": "5a6540c621c539ccbcb88dc8178c829296e4482868cf7b81eb8c8ea2995aee03"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.AutoPlc.cs",
-      "bytes": 17307,
-      "sha256": "dcb7b13fa4da4a0966819aca522176fb24d23ff4461e1af7afe0ab38987ce6ec"
+      "bytes": 34524,
+      "sha256": "c13554fc1ebfb03bdd2deb05b942f31058608af2464fc84b66fc2540df4278ab"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.AutoServo.cs",
@@ -2088,13 +2188,13 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.DrawingDetails.cs",
-      "bytes": 10755,
-      "sha256": "bbe84d0b63130167f559869e497e92fbae3c70388c7d129ae7d502844c9f6830"
+      "bytes": 24419,
+      "sha256": "e7f89d939e39d3e807fdc3cb8cfa40f75c6dcc9c67fdcb2ed4ccf34cc8cb41df"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.InterruptionRoutes.cs",
-      "bytes": 6270,
-      "sha256": "8955b87b81b5d16af1c588caa794a674c8fade72ab5901f4a4789e397424fb76"
+      "bytes": 13875,
+      "sha256": "46ad3286592dbe13b9442b66550ff31fe2908e6d1a370d3c98cf4643d01c4765"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.NetworkSchedule.cs",
@@ -2108,8 +2208,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/EplanStandardGenerators.cs",
-      "bytes": 130601,
-      "sha256": "7aadf8b2668917c1f845755da0effb1e1a6d15d8a539ab422abdb4b06843b1b2"
+      "bytes": 130963,
+      "sha256": "1f064d1d9f68af47f0429474a737c3d2a81ea7da1f8d19e5b6426367742c7397"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/PanelLineRectangles.cs",
@@ -2118,8 +2218,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/R05GateRules.cs",
-      "bytes": 16621,
-      "sha256": "70b259417ecbcaf96caf0b0181f23bde28c9e5e25f6349bd034735416c3113f9"
+      "bytes": 16694,
+      "sha256": "cc408eb20d626769270c7338092c2fea6e5784b9438c6528012af04db1292d9b"
     },
     {
       "path": "skill/eplan-engineering/runtime/eplan-api-kit/TopologyRules.cs",
@@ -2148,8 +2248,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/BUILD_PROVENANCE.md",
-      "bytes": 8232,
-      "sha256": "bc2d0a074ac16605e5de3e9abedca1219521b137499fa56cbdfcf11d17195add"
+      "bytes": 17023,
+      "sha256": "d2aee72be8ac1530b80462d077d9901cd565687743e89a8d303f055c7e6337dd"
     },
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/BackupActionOperations.dll",
@@ -2158,8 +2258,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanApiLauncher.exe",
-      "bytes": 14336,
-      "sha256": "fefc55ec0d7fe6bcb3828edb7ece37c3efb6c51fc2ee9edda59f33a6ec11893d"
+      "bytes": 14848,
+      "sha256": "0db3475ae72f61b52089d378c5b73d5969d11b52a9a43e09369a38d786118683"
     },
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanApiLauncher.exe.config",
@@ -2168,8 +2268,8 @@
     },
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanApiRuntime.dll",
-      "bytes": 792064,
-      "sha256": "34553a8f568af944b5c86ef98b251571d755f77ec938d15d0ba82a0f40d1c1da"
+      "bytes": 1878528,
+      "sha256": "f1622ea10c3a99a0d30ee5f16844e63a700e906abe262d1ebf46b09604c3996f"
     },
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/EplanEngineering.DataPortalBridge.dll",
@@ -2199,7 +2299,7 @@
     {
       "path": "skill/eplan-engineering/runtime/prebuilt/eplan2027/checksums.sha256",
       "bytes": 819,
-      "sha256": "fc64c9cdd7212cf2d2b22a9a8bfe6b55a2917f9b0fab41c59fa02b50066ac0e8"
+      "sha256": "b5fefbd663299a8262333588bfbe359b9396cea5d137da6887963dbbe0bbd54e"
     },
     {
       "path": "skill/eplan-engineering/scripts/_common.py",
@@ -2208,8 +2308,8 @@
     },
     {
       "path": "skill/eplan-engineering/scripts/bootstrap_runtime.py",
-      "bytes": 11744,
-      "sha256": "5e7758db6fe0d251af4d87315dfad30ac38e2626eb2c1c2aa0984af11ab4fd07"
+      "bytes": 11793,
+      "sha256": "36d877f8e5edcaf3aa3dc02c8f128da32445e2becd268a85f865e9693ef50057"
     },
     {
       "path": "skill/eplan-engineering/scripts/check_blueprint.py",
@@ -2227,9 +2327,19 @@
       "sha256": "1bfa6f14df699d49804cec65ca37696d835732b39e20ad74f0b238789897329d"
     },
     {
+      "path": "skill/eplan-engineering/scripts/compile_r01_to_blueprint.py",
+      "bytes": 60398,
+      "sha256": "3f4da7a3fea6d29c75d1ba650294f9c6c2c4cc7d850270a19e1524f2edfb5d60"
+    },
+    {
       "path": "skill/eplan-engineering/scripts/diff_bom_procurement.py",
       "bytes": 14939,
       "sha256": "2ac113af14114a68ec801952cf5e69c1b421a1b2701fbe5db569faef7ac80733"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/extract_legacy_pdf.py",
+      "bytes": 31738,
+      "sha256": "40729643497ee0c9f56f0044ece19c492379bd72f0a9e2175abe8f0bd3839198"
     },
     {
       "path": "skill/eplan-engineering/scripts/generate_intake_template.py",
@@ -2278,8 +2388,8 @@
     },
     {
       "path": "skill/eplan-engineering/scripts/qa_pdf_visual.py",
-      "bytes": 66099,
-      "sha256": "5d35a20b847455fdbbe162a50a345d8ea764ad59708c1521dc7670110791f2fa"
+      "bytes": 66231,
+      "sha256": "3a36877337bc03d3378ee38432eec73bfdc1cacbd5f2f3efaec61f2235318a4c"
     },
     {
       "path": "skill/eplan-engineering/scripts/query_catalog.py",
@@ -2290,6 +2400,11 @@
       "path": "skill/eplan-engineering/scripts/release_gate.py",
       "bytes": 18885,
       "sha256": "dfe959329bd3ac23a18d3c5bab58e0a75bb7a48fbbb4941c38b3b02d8303109a"
+    },
+    {
+      "path": "skill/eplan-engineering/scripts/resolve_parts.py",
+      "bytes": 61856,
+      "sha256": "4ff5eea58411b6cdc920970d4cf55400945d9c103dfa73bed774fef2fbcd30e2"
     },
     {
       "path": "skill/eplan-engineering/setup.ps1",
@@ -2305,6 +2420,11 @@
       "path": "skill/eplan-engineering/templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1",
       "bytes": 49612,
       "sha256": "2c9a34e25f5a8a03a54071ffc1b86ce9c97d0b277396542ecb2495c0f406e0c0"
+    },
+    {
+      "path": "skill/eplan-engineering/templates/project-blueprint.example.json",
+      "bytes": 28962,
+      "sha256": "23511ca00b886ac8a0defb2c1060c64efba9d31c8b40dfe45c9ccea5bcbfc5c9"
     },
     {
       "path": "skill/eplan-engineering/templates/project-spec.example-auto-power.json",
@@ -2353,8 +2473,8 @@
     },
     {
       "path": "skill/eplan-engineering/tests/fixtures/p0_power_comb_smoke.cs",
-      "bytes": 13976,
-      "sha256": "a466acc1e403310929aae3da1eedb2ff69da079712ff5f5c34ad11728e872408"
+      "bytes": 19735,
+      "sha256": "dd08203f7347e17ba76303f6b5b04e19d8909fdebbc8aee41c2b9a781190be72"
     },
     {
       "path": "skill/eplan-engineering/tests/fixtures/r05_circuit_panel_smoke.cs",
@@ -2390,6 +2510,71 @@
       "path": "skill/eplan-engineering/tests/test_default_drawing_rules.py",
       "bytes": 4393,
       "sha256": "cba6cb129b35114810157d787511d5a77d5bbfd4bb950291cf19674d509ed0b1"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_autobalance_and_hydrate.py",
+      "bytes": 55551,
+      "sha256": "1598a09d0f78e8b903bfc1ca2bc6d48b2c7ae94968a67e59ac1f7a086d344781"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_drive_and_power.py",
+      "bytes": 69010,
+      "sha256": "0164a2c8508f3dfd7e1eeedbfa773dbe192f5e8c085d3791f420dfa386f9b02c"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_field_mechanism_builder.py",
+      "bytes": 71977,
+      "sha256": "906d682333e835859d1bef3fe4a72aa1a1680338c8f8484140b23f81bb7c98d7"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_network_and_finish.py",
+      "bytes": 86522,
+      "sha256": "7a133db397ff9778ef7c02ac37c1041b32facf3448cc1df70dad1db44cc00d0a"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_operator_and_door_builder.py",
+      "bytes": 90773,
+      "sha256": "6e06e78ce7e3eb6959fbd643bb7f1de4388ed37aedd40d3ddbb18a06854cbb94"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_panel_builder.py",
+      "bytes": 47436,
+      "sha256": "fc8b3aff23c2a71d13b70bd97dd0070c0d095b7e75f406f576ec494b90fe0617"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_plc_and_analog.py",
+      "bytes": 76828,
+      "sha256": "a0d75f20d5bed9beb90b888a6bf3fde6d687771c563f44a1294cb51e1efe5799"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_power_utility_and_harness.py",
+      "bytes": 68814,
+      "sha256": "048b343e9d3d50394d3cfde93040db2d1575f4d79a27003843d5f20ea9d60c02"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_project_orchestrator.py",
+      "bytes": 112095,
+      "sha256": "41108ed29903b8117b7b065b813038fcb4fa53a33f723101f761a5df48736def"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_rack_backbone_and_overview.py",
+      "bytes": 89268,
+      "sha256": "2b02de62ebf4e080ea13e190b5bba9d7cc01de394c13f3eb4144c0b9a2a2d7ef"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_safety_builder.py",
+      "bytes": 79680,
+      "sha256": "589429200fea424bb5b4b26242cdaf3259022e8223c62fa6ea39a8030b536af1"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_dsl_standard_reports.py",
+      "bytes": 57672,
+      "sha256": "af9088d14d4f672f06b6c644fa59226fe99da5391f2b134e0bd876bdca735609"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_generator_layout_fixes.py",
+      "bytes": 52940,
+      "sha256": "98f0f37d8585abbb128489eafa2a067dd51d9aed8572196a0a4baaf3a3656824"
     },
     {
       "path": "skill/eplan-engineering/tests/test_golden_example.py",
@@ -2443,13 +2628,13 @@
     },
     {
       "path": "skill/eplan-engineering/tests/test_p0_cheatsheet_and_starter_bom.py",
-      "bytes": 14474,
-      "sha256": "7db23d9feef30422978cb1042b4eb53d5c51e358236e463707e37fb78cf52425"
+      "bytes": 15813,
+      "sha256": "243f7d037bf77fd4ba62a37b17e6152255575dbd43b77cc1a6a9274b54311c46"
     },
     {
       "path": "skill/eplan-engineering/tests/test_p0_dsl_circuit_blocks.py",
-      "bytes": 14759,
-      "sha256": "50d78521bb85b81032bd00420b53b53da72c729ca9c0e6f6d91178dacca2ec1b"
+      "bytes": 14819,
+      "sha256": "36c695ea03744bb11c1f78224de22339bd6fa02897a4333ff490baf7a09dd061"
     },
     {
       "path": "skill/eplan-engineering/tests/test_p1_blueprint_check.py",
@@ -2465,6 +2650,16 @@
       "path": "skill/eplan-engineering/tests/test_package_release.py",
       "bytes": 4666,
       "sha256": "d75fb9ef5a8c2a7e0cadd52f0d299a04ebe5d0128ea5e4221528c0bb2d210b25"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_panel_autofallback.py",
+      "bytes": 83061,
+      "sha256": "2a3992743354b41d17880dde8c68ab9db4ebe99ff4ba77f388c9914b28d051e4"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_panel_image_integrity.py",
+      "bytes": 11548,
+      "sha256": "d2e52a1b7da7d0e12f492f00c5056558918d893eb66c861acc4683be4bc9678c"
     },
     {
       "path": "skill/eplan-engineering/tests/test_panel_line_rectangles.py",
@@ -2483,8 +2678,8 @@
     },
     {
       "path": "skill/eplan-engineering/tests/test_pdf_visual.py",
-      "bytes": 14843,
-      "sha256": "cbe638d624abf3f9ecdabcc30c23d0b015b80a2a0d663eead80d71c48cdf8dfe"
+      "bytes": 15174,
+      "sha256": "b5d3067869aad65c52fa46e5aac1cf27d65d495524e08c340716922fc26f0b6c"
     },
     {
       "path": "skill/eplan-engineering/tests/test_prebuilt_manifest.py",
@@ -2522,9 +2717,19 @@
       "sha256": "bbfc96ae7185d5fc19e3a75f4f7dddedcca3b060d7cae868af141f608d29e5ba"
     },
     {
+      "path": "skill/eplan-engineering/tests/test_r05_constructor_builder.py",
+      "bytes": 13208,
+      "sha256": "32a4fdd3725599be4e05bd0e378c44fa4fa991e7511fb1240e1d5bc159e59e35"
+    },
+    {
       "path": "skill/eplan-engineering/tests/test_r05_dsl_engine.py",
       "bytes": 18612,
       "sha256": "b42ffb30e9361457a61f042c245d15b6a8de5256f7bf770a1156676816afeb2d"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_r05_full_builder_example.py",
+      "bytes": 13484,
+      "sha256": "b2f5be880dc3ec1f205e67013d1a9f29ce8db95e4a82dcb103f6e181e110711b"
     },
     {
       "path": "skill/eplan-engineering/tests/test_reference_io_wiring.py",
@@ -2547,14 +2752,24 @@
       "sha256": "a572ce788ae1f7a3e8ae18f7df797cae1828d0dc12ac5966078f1b71fa112854"
     },
     {
+      "path": "skill/eplan-engineering/tests/test_resolve_parts.py",
+      "bytes": 35255,
+      "sha256": "4987d0814212c64bc1beae7ee21a60c0eb315dccc5e902456ee2acb361ff4b4e"
+    },
+    {
       "path": "skill/eplan-engineering/tests/test_runtime_bootstrap.py",
-      "bytes": 2779,
-      "sha256": "f306f0b328cc8f529198fbf1e90b4a48ac10ee388d63064cadc6ca0cb24f4b6c"
+      "bytes": 2847,
+      "sha256": "0fd6d873265670bb5cb02b2d2250d8a8d5d2b2c976a736e00cea32037bb81900"
     },
     {
       "path": "skill/eplan-engineering/tests/test_safety_topology.py",
       "bytes": 5749,
       "sha256": "cde269819334aeafb545318332670334f7ce0f7a3e166af4a68a2bead9e40551"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_skill_workflow_contract.py",
+      "bytes": 4598,
+      "sha256": "6bb91e55169de0d28b39eaa6e3685d9c9f6471eae250cbde06c9ed9ba9711550"
     },
     {
       "path": "skill/eplan-engineering/tests/test_stock_titles_and_report_quality.py",
@@ -2572,6 +2787,31 @@
       "sha256": "9fcbf3dce7601e30355959b2c2d1520522f1b725018230ce9d41f6436db52838"
     },
     {
+      "path": "skill/eplan-engineering/tests/test_v25_auto_forms.py",
+      "bytes": 12670,
+      "sha256": "9bf3160f88164b34a2164f4e017a9f56b11c460ac1236dfa4e3eac14068d2a29"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_v25_extract_and_presets.py",
+      "bytes": 19287,
+      "sha256": "ab7f00a72ee32e3a2d68e9ab5e1be53fc06b84bd0784b924e8a8dc177dc6a4a6"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_v25_field_loop_builder.py",
+      "bytes": 64972,
+      "sha256": "fd5e24f4c1d4cb08eb474070a5f3c29ec45debf87079bd85cbc38107d23af566"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_v25_heating_zone_builder.py",
+      "bytes": 19812,
+      "sha256": "0e099040250f48821fadab245f566eff775adc1a17d60ee8017d65004a4fbfd5"
+    },
+    {
+      "path": "skill/eplan-engineering/tests/test_v25_intercabinet_and_ip_table.py",
+      "bytes": 21410,
+      "sha256": "193f5809ef5ac754e4904a8e77808b8a36d7fb77e7c8dba6945c91c4dc61d3b0"
+    },
+    {
       "path": "一键安装环境.ps1",
       "bytes": 4861,
       "sha256": "06b8066d9f77af64bcf96ea48a5913a1897fe09e1e453f07d00924b43b508b40"
@@ -2584,7 +2824,7 @@
     {
       "path": "使用说明.md",
       "bytes": 9097,
-      "sha256": "e5ed95d8258929107bc8f4dda4cce8b87be047ee081ea04f5437b4d2fe41164b"
+      "sha256": "80b47b6976c053eaa5b751cad5b2f0fb5ff6b4f8e422489fa83da1930fc3aaac"
     },
     {
       "path": "双击_1_一键安装环境.bat",

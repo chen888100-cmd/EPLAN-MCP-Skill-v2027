@@ -25,6 +25,15 @@ namespace EplanEngineering.Runtime
             string command = arguments[0];
             if (command == "run-builder")
                 return RunBuilder(platformBin, variantBin, arguments);
+            if (command == "build-project-dsl")
+            {
+                int dslExit = 2;
+                bool handled = false;
+                BuildProjectDslHook(platformBin, variantBin, arguments, ref dslExit, ref handled);
+                if (!handled)
+                    throw new NotSupportedException("The build-project-dsl orchestrator module is not compiled in this assembly.");
+                return dslExit;
+            }
             if (!new[] { "inspect", "audit", "probe-panel", "export-pdf", "verify-all", "create-seed",
                 "verify-panel-form", "generate-pages", "build-reports", "render-dxf", "create-2d-macro",
                 "probe-geometry", "sync-articles" }.Contains(command))
@@ -349,22 +358,12 @@ namespace EplanEngineering.Runtime
             var cableSet = new HashSet<string>(wireConnections.Select(connection => Read(() => connection.CableDefinitionLine.Name))
                 .Where(value => !String.IsNullOrEmpty(value)), StringComparer.Ordinal);
             var pinSet = new HashSet<string>(StringComparer.Ordinal);
-            var cablePins = new HashSet<string>(StringComparer.Ordinal);
             foreach (var connection in wireConnections)
             {
-                bool cabled = !String.IsNullOrEmpty(Read(() => connection.CableDefinitionLine.Name));
                 if (connection.StartSymbolReference != null)
-                {
-                    string pin = PinKey(connection.StartSymbolReference, connection.StartIndex);
-                    pinSet.Add(pin);
-                    if (cabled) cablePins.Add(pin);
-                }
+                    pinSet.Add(PinKey(connection.StartSymbolReference, connection.StartIndex));
                 if (connection.EndSymbolReference != null)
-                {
-                    string pin = PinKey(connection.EndSymbolReference, connection.EndIndex);
-                    pinSet.Add(pin);
-                    if (cabled) cablePins.Add(pin);
-                }
+                    pinSet.Add(PinKey(connection.EndSymbolReference, connection.EndIndex));
             }
 
             var geometry = AuditGeometry(pages, functions, wireConnections, pinSet);
@@ -382,9 +381,10 @@ namespace EplanEngineering.Runtime
                 new { item, index, pin = Read(() => pin.Name) }).Where(pin => !pinSet.Contains(PinKey(pin.item, pin.index)))
                 .Select(pin => new { device = Device(pin.item), index = pin.index, pin = pin.pin })).ToArray();
 
-            var terminals = functions.OfType<Terminal>().Where(item => item.IsPlaced &&
-                item.Page.PageType == DocumentTypeManager.DocumentType.Circuit && !IsSpare(item) &&
-                !geometry.UnusedAuxiliaryObjectIds.Contains(Id(item)));
+            var terminals = functions.OfType<Terminal>().Where(item => IsNativePlacedFunction(item) && !IsSpare(item) &&
+                ((Symbol(item) == "NWB1CPPO" && (NetworkRepresentation(item) == DocumentTypeManager.DocumentType.Circuit ||
+                    NetworkRepresentation(item) == DocumentTypeManager.DocumentType.Overview)) ||
+                 (item.Page.PageType == DocumentTypeManager.DocumentType.Circuit && !geometry.UnusedAuxiliaryObjectIds.Contains(Id(item)))));
             var incompleteTerminals = terminals.Select(item =>
                 new { item, internalCount = item.InternalConnections.Length, externalCount = item.ExternalConnections.Length,
                     nativeBridges = CountTerminalJumpers(item) })
@@ -392,11 +392,13 @@ namespace EplanEngineering.Runtime
                 {
                     string symbol = Symbol(item.item);
                     if (item.item.Pins.Length == 1 && symbol == "NWB1CPPO")
-                        return !cablePins.Contains(PinKey(item.item, 0));
+                        return !HasCabledNetworkRepresentation(item.item);
                     if (item.item.Pins.Length == 1 && symbol == "PLCCP")
                         return !pinSet.Contains(PinKey(item.item, 0));
                     if (symbol == "X2_NB" && item.item.Pins.Length >= 2 && item.nativeBridges.GetValueOrDefault() > 0)
                         return !pinSet.Contains(PinKey(item.item, 0)) || !pinSet.Contains(PinKey(item.item, 1));
+                    if (item.item.Pins.Any(pin => pin.PinPotential == Eplan.EplApi.Base.Enums.PinPotentialType.SH))
+                        return item.internalCount + item.externalCount == 0;
                     return item.internalCount == 0 || item.externalCount == 0;
                 })
                 .Select(item => new { device = Device(item.item), item.internalCount, item.externalCount, item.nativeBridges }).ToArray();
@@ -570,5 +572,8 @@ namespace EplanEngineering.Runtime
             return new { objectId = Id(endpoint), index, pin, page = endpoint.Page.Name, kind = endpoint.GetType().Name,
                 name = function != null ? function.Name : interruption != null ? interruption.Name : null };
         }
+
+        static partial void BuildProjectDslHook(string platformBin, string variantBin, string[] arguments,
+            ref int exitCode, ref bool handled);
     }
 }

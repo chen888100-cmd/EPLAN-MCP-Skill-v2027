@@ -8,11 +8,11 @@ An agent skill for industrial electrical engineering in EPLAN. It includes confi
 
 ## Workflow
 
-A legacy redraw starts with an approved source inventory and rebuilds every circuit as native EPLAN objects. A new design starts with verified R01 records. Use declarative generation for standard pages and an EplanSchematicDsl builder for complex circuits. Both paths pass the same release gate.
+For a redraw, review the source inventory first. For a new design, verify the R01 workbook or start a design review from a draft. General and text-only models should prefer the `v2.5.0` Zero-C# declarative blueprint orchestrator (`compile_r01_to_blueprint.py` + `build-project-dsl`) driving the complete brand-agnostic constructor suite; you can also batch-generate standard pages from `project-spec.json` (`generate-pages`), or customize C# 5 builders from the 184-line six-page constructor benchmark or `R05FullReferenceBuilder` (`run-builder`). All paths share the same release gate.
 
 ~~~mermaid
 flowchart LR
-    A["Project standard and reference sheets"] --> B["Verified R01 input records"]
+    A["Project standard and reference sheets"] --> B["R01 input records"]
     B --> C["Exact parts and 2D evidence"]
     C --> D["Representative circuits and native build"]
     D --> E["Independent native API readback"]
@@ -24,8 +24,9 @@ flowchart LR
 | Area | Guide |
 | --- | --- |
 | A4 page organization, device tags, power distribution, PLC I/O, cable assemblies, and mounting panels | [Drawing rules JSON](rules/default-drawing-rules.json) · [Drawing standards](references/01-drawing-standards.md) |
-| Fifteen-sheet workbook, formal records, cross-references, and validation | [R01 intake](references/02-excel-intake-schema.md) |
-| Public search in the China and global regions, genuine 2D checks, and controlled library merges | [Data Portal workflow](references/03-dataportal-sync.md) |
+| Fifteen-sheet R01 intake, legacy PDF pre-extraction, 40 industrial brand pinout presets, and formal validation | [R01 intake](references/02-excel-intake-schema.md) · [Legacy PDF extractor](scripts/extract_legacy_pdf.py) · [Brand pinout presets](catalog/brand-pinout-presets.json) |
+| Resolve parts and panel macros. Search the local library read-only and check for missing images, then query the official Data Portal. Generate a vector `RT=6` `.ema` if neither provides a usable macro. | [Parts resolver](scripts/resolve_parts.py) · [Lookup and library workflow](references/03-dataportal-sync.md) |
+| `v2.5.0` full-lifecycle brand-agnostic universal constructors (auto star-balance & parts hydration, AC inlet/utility/24 V power tree, atomic inter-cabinet feeders, drives, PLC racks & `/100` machine-wide IP table, multi-cabinet fiber backbone, auto-paginated PLC/analog, field mechanisms & 6-kind field loops, 1–24 multi-zone heating, multi-pin harnesses, dual-channel safety, one-table `/700+` & `/805` door output, auto-flow cabinet panels, multi-locale auto-forms & TOC-last standard reports) and Zero-C# blueprint orchestrator (`build-project-dsl`) | [Blueprint Example](templates/project-blueprint.example.json) · [R01 Blueprint Compiler](scripts/compile_r01_to_blueprint.py) · [184-line Constructor Benchmark](examples/r05-constructor-builder.cs) · [R05FullReferenceBuilder](examples/r05-full-reference-builder.cs) · [Constructor Guide](references/07-dsl-circuit-blocks.md) · [Nine reference drawings](examples/r05-reference/README.md) |
 | Native project build, release gates, PDF delivery, automated reports, and restore checks | [Native workflow and QA](references/04-native-workflow-and-qa.md) |
 | Verified API behavior and placement pitfalls for Electric P8 workflows | [API playbook](references/05-eplan-api-playbook.md) |
 
@@ -65,21 +66,23 @@ Excel commands require `openpyxl`. Use `--no-examples` for a blank R01 workbook.
 Run `install-skill.ps1 -Clients all -RunSetup` and use the matching local EPLAN installation and license. This workflow starts without an existing project, company master data, a parts database, or Data Portal macros.
 
 1. Create an isolated project using `create-seed --from-eplan-base` or an available `.zw9` basic project template. Pass `--frame templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1 --apply-frame` and `--forms templates/forms/STANDARD_PANEL_4COL.f18`. Use `--author` and `--company` to fill in project metadata as needed.
-2. Use `sync-articles` to populate `project.Articles` with matching public catalog records including dimensions, type designations, order numbers, and detailed `RT=6` `.ema` macros. `generate-pages` also fills gaps for matching catalog entries. Verify the type designation in column 4 of the embedded parts list on `/800`.
+2. Run `resolve_parts.py`. Review the model, macro source and dimensions in `resolved-parts.json` for each part. Use `sync-articles` or `generate-pages` to bind the verified project articles, then check the type designation in column 4 of the `/800` panel legend.
 3. If the Data Portal switch macro is unavailable, generate an offline industrial 2D switch faceplate with `create-2d-macro --representation schematic --category switch`. Use the resulting `RT=1` schematic macro and copy the report's `switchPortAnchors` directly into the `AutoNetwork` page specification. Generate all planned pages and verify the native project and PDF. [Native workflow and QA](references/04-native-workflow-and-qa.md)
 
 ## Run a script
 
 ~~~powershell
+python scripts/extract_legacy_pdf.py legacy.pdf --output-dir extracted
 python scripts/generate_intake_template.py --output intake.xlsx
-python scripts/partscheck_match.py --model 6GK5008-0BA10-1AB2 --brand SIE --region global --check-2d
-python scripts/partscheck_match.py --workbook intake.xlsx --output parts-plan.json --region cn --batch-partscheck --check-2d
+python scripts/resolve_parts.py --workbook intake.xlsx --output resolved-parts.json --region cn --macro-out-dir macros_2d --fallback-procedural
 python scripts/partscheck_match.py --model NDR-120-24 --brand MW --check-2d --concurrency 6 --cache-file ../part-metadata.local.json --cache-ttl-hours 24
 python scripts/query_catalog.py --brand INO --category harness
 python scripts/inspect_intake.py --workbook intake.xlsx --check-refs --strict
 python scripts/compile_intake_to_spec.py --workbook intake.xlsx --output project-spec.json
+python scripts/compile_r01_to_blueprint.py --workbook intake.xlsx --output project-blueprint.json
 .\runtime\local-bin\EplanApiLauncher.exe create-seed approved-master.zw1 working --keep-pages '=DEMO+c01/1'
 .\runtime\local-bin\EplanApiLauncher.exe probe-geometry working/approved-master.elk geometry.json
+.\runtime\local-bin\EplanApiLauncher.exe build-project-dsl project-blueprint.json working/approved-master.elk blueprint-report.json
 .\runtime\local-bin\EplanApiLauncher.exe generate-pages working/approved-master.elk project-spec.json generation.json --pages '=DEMO+c01/20'
 .\runtime\local-bin\EplanApiLauncher.exe verify-all working/approved-master.elk verification
 python scripts/qa_pdf_visual.py verification/project.pdf --output verification/visual.json
@@ -105,11 +108,11 @@ Use the actual master, frame, and full page names from the project. Resolve revi
 
 ## Delivery modes
 
-`design-review` checks the reviewed page plan, native `/800` panel layouts with embedded four-column legends where required, and an interactive PDF. `full-release` adds native reports, verified `.zw1` restore, verified `.zw9` rebuild, BOM reconciliation and static package inspection. Run `release_gate.py` for either mode. Import the company plot frame and approved report forms with `create-seed --frame` and `--forms`. [Delivery requirements](references/04-native-workflow-and-qa.md#设计审图与生产发布)
+Both delivery modes require all planned design pages, a native cover, table of contents and parts summary (BOM), four-column `/800` legends for installed cabinets, and an interactive PDF. For `full-release`, also verify the applicable cable, PLC and terminal reports, `.zw1` restore, `.zw9` rebuild and reconciliation against the procurement BOM. Run `release_gate.py` for the selected mode and retain its report for that revision. [Delivery requirements](references/04-native-workflow-and-qa.md#设计审图与生产发布)
 
 ## Drafting with text-only models
 
-For a text-only model such as a standard DeepSeek model, begin with the 24 V single-supply example and compile in `--layout-mode auto`. The native generator accepts reviewed declarative specs for twelve page families, including AC, drives, field wiring, safety, cabinet doors and equipment overviews. Use the native findings and PDF `repairHints` to correct geometry and connectivity. Vision-capable Claude, GPT, and Gemini models can also check spacing and legibility against the rendered pages. Pass the representative-page gates before expanding the batch. [Automatic layout inputs and checks](references/04-native-workflow-and-qa.md#原生几何与声明式自动布局)
+Text-only and general models should prefer the `v2.5.0` Zero-C# declarative blueprint pipeline (`compile_r01_to_blueprint.py` + `build-project-dsl`, eliminating C# 5 boilerplate, manual star-source counting, and catalog hydration code), or adapt the six-page constructor C# benchmark / compile reviewed topologies with `--layout-mode auto`. Verify a representative page before expanding the project. Review every page using native geometry from `verify-all`, redline coordinates from `qa_pdf_visual.py --redline-dir`, and EPLAN’s project-check findings. Correct the source and re-export for verification. [Automatic layout inputs and checks](references/04-native-workflow-and-qa.md#原生几何与声明式自动布局)
 
 ## Customize for your project
 
