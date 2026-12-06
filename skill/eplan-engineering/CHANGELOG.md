@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.6.0]
+
+- **Strict Missing-Part & Missing-2D-Macro Policy (zero silent procedural fallback)**:
+  - `scripts/resolve_parts.py` defaults to `allow_procedural=False`: it searches local `.alk`/`.adb` libraries read-only (detecting broken-image macros) and queries the official Data Portal (`--check-2d`); when neither provides a clean official macro, it exits with code `3`, emits `source: "needs_user_decision"` with 3 structured user decision options, and writes `0` `.ema` files. Pure-vector procedural generation runs only when explicitly authorized via `--user-approved-procedural`.
+  - `EplanProjectCli.BuildProjectDsl.cs`, `EplanSchematicDsl.ProjectOrchestrator.cs`, `EplanStandardGenerators.AutoPanel.cs`, `scripts/compile_r01_to_blueprint.py`, and `rules/default-drawing-rules.json` enforce `allowProceduralFallback: false` and `missingPartPolicy: "ask_user_before_procedural"` by default. `build-project-dsl` runs `PreflightRequiredVendorMacros` before creating any page and rolls back partial pages via `RollbackCreatedPages` on refusal (verified `0` leaked pages on disk).
+  - Constructors (`AddEthernetSwitchTopology`, `BuildCabinetPanels`, `HydrateFromResolvedParts`, etc.) throw `MISSING_VENDOR_MACRO_USER_DECISION_REQUIRED` instead of silently downgrading to hand-drawn placeholders, requiring the AI to pause and ask the user to supply official `.ema` macros / switch models, explicitly authorize datasheet-verified pure-vector drawing (`--user-approved-procedural` / `--allow-procedural-fallback`), or defer the part.
+- **R05 Industrial Visual Benchmark as Universal Constructor Default**:
+  - `/2` (`RackBackboneAndOverviewBuilder` / `InterCabinetAndOverview`): anti-overlap orthogonal routing labels, zone-header clearance, industrial equipment shapes, and engineering summary box.
+  - `/10` (`DriveAndPowerBuilder`): default `R05BottomUp` AC inlet with left lightning warning box, bottom terminals, and top staggered busbars (`16 mm` `N`–`PE` gap).
+  - `/20` (`CircuitBlocks` / `PowerUtilityAndHarnessBuilder`): default `R05Industrial` 24 V layout with left AC breaker, real vendor `RT=1` power supply macro priority (`A185`/`A186` matching), right blue engineering notes, optional DC breaker, sequential dual combs with diagonal slash wire-gauge markers, and zero text overlaps.
+  - `/50` (`DriveAndPowerBuilder`): partitioned servo drive page with section-aware real vendor `RT=1` macro resolution (CN2 encoder + CN6 STO), right-side brake relay + integrated brake box (`IsMainFunction = false`), dual bundled harnesses, cyan field location box, harness check notes, centered DOL motor starter, and post-`Generate.Connections` composite cable-core protection (`RestoreCableCoreColorsAfterGenerate` in `EplanProjectCli.DrawingStandards.cs`).
+  - `/105` (`NetworkAndFinish`): R05 thick-framed peer cards, `(0,0)` sentinel bbox filtering for official 16-port and 8-port switch macros, 2-row centered narrow headers, exact RJ45 port alignment, and vendor faceplate silkscreen de-overlapping.
+  - `/150`, `/200`, `/600` (`PlcBuilder`, `FieldMechanismBuilder`, `FieldLoopBuilder`, `SafetyBuilder`): deduplicated cyan zone boxes, right-side power pins, wire-free captions, uniform distribution note bands, and default `UseR05CompactLayout` compact safety relay page with real vendor `RT=1` perimeter pin scanning (`DCP` over internal coils), top `+24V` rail, right vertical STO outputs, and dedicated note box.
+  - `/800`, `/805` (`PanelBuilder`, `OperatorAndDoorBuilder`, `ProjectArticles`, `R05Gates`): default 40×60 mm diagonal-cross wire ducts, 35 mm DIN rails, alternating dense `20450` item numbers, sheet-margin & embedded `STANDARD_PANEL_4COL` clamping, EPLAN 2027 PXF 1.23 pure-vector `RT=6` support in `HealthyPanelMacro`, nested-`Group` `PanelOutline` geometry readback, and native `>= 4`-pin servo encoder interface recognition.
+- **Slimmed `SKILL.md` & Reference Documentation**:
+  - Slimmed `SKILL.md` from 125 lines / 18,858 bytes down to **66 lines / 8,452 bytes (-55.2%)**, placing the missing-part stop-and-ask red line and R05 defaults at the top and adding an automated conciseness guard (`<= 95` lines and `<= 9,500` bytes) in `tests/test_skill_workflow_contract.py`.
+  - Streamlined `README.md` (-28.5%), `README_EN.md` (-33.6%), and `references/{00,01,03,04,07}-*.md` (-34% to -57%) while keeping 100% of executable commands, property IDs, and workflow links intact.
+- **Deterministic Runtime & Independent Verification**:
+  - Rebuilt and verified deterministic C# 5 binaries across EPLAN `2027.0.3.27481` and `2025.0.3.23821` under both Roslyn and .NET Framework (0 errors, 0 warnings): `EplanApiLauncher.exe` (`0db3475ae72f61b52089d378c5b73d5969d11b52a9a43e09369a38d786118683`) and `EplanApiRuntime.dll` (`f8d22b0263a61929a616417576fdc23328acf74a67ec394b671f4b2ce85f5c1b`).
+  - Independent adversarial live EPLAN `2027.0.3.27481` QA passed all 7/7 acceptance gates (`verify-all` exit `0` with `0` findings, `verify-panel-form` exit `0`, `0` wire-duct intersections, `qa_pdf_visual.py` exit `0` with scores `98–100`), alongside `460` passing Python unit tests and `0` findings in `scripts/privacy_audit.py --root .`.
+
 ## [2.5.0]
 
 - Complete the full-lifecycle brand-agnostic universal constructor suite in `EplanSchematicDsl` across `/1`–`/999` with seven new C# 5 constructor modules:
