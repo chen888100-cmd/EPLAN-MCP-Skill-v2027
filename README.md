@@ -4,7 +4,7 @@
 
 > 兼容 **EPLAN Electric P8 2027（.NET 8 `coreclr`）** 与 **EPLAN 2026（.NET Framework 4.8.1）**，完整支持 `Stdio` 与 `streamable-http` 双传输模式，共发布 **282 / 288 MCP 工具** 与 **27 个内置 Roslyn C# 脚本**。
 >
-> 🙏 **致谢上游开源项目**：本仓库在 **[Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp)**（作者：[Christian D. Lopez](https://github.com/Canary-ECAD)，文档：[covaga.dev](https://covaga.dev)）与 **[SuperWater925/eplan-engineering-skill](https://github.com/SuperWater925/eplan-engineering-skill)**（`eplan-engineering` Skill v2.6.0）基础上完成整合与协同升级，特此向原作者及全体贡献者致谢！
+> 🙏 **致谢上游开源项目**：本仓库在 **[Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp)**（作者：[Christian D. Lopez](https://github.com/Canary-ECAD)，文档：[covaga.dev](https://covaga.dev)）与 **[SuperWater925/eplan-engineering-skill](https://github.com/SuperWater925/eplan-engineering-skill)**（`eplan-engineering` Skill v2.7.0）基础上完成整合与协同升级，特此向原作者及全体贡献者致谢！
 
 ---
 
@@ -50,7 +50,7 @@
 | 组件 | 上游来源 / 原作者 | 开源协议 | 说明 |
 | :--- | :--- | :--- | :--- |
 | **`eplan-mcp` 核心服务端与 .NET 宿主** | [Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp) · **Christian D. Lopez**（文档：[covaga.dev](https://covaga.dev)） | MIT License | 提供三层架构设计（FastMCP + pythonnet + Remote Client gRPC + Roslyn C# 宿主）与工具生态；关联上游生态：[eplan-cloudflare-rags](https://github.com/Canary-ECAD/eplan-cloudflare-rags)、[eplan-scripting-skill](https://github.com/Canary-ECAD/eplan-scripting-skill) |
-| **`eplan-engineering` 工程技能包（已同步至 v2.6.0）** | **[SuperWater925/eplan-engineering-skill](https://github.com/SuperWater925/eplan-engineering-skill)**（`SuperWater925` & `Contributors`，详见 [skill/eplan-engineering/LICENSE](skill/eplan-engineering/LICENSE)） | MIT License | 提供严格缺件/缺宏零静默降级门禁（`resolve_parts.py`）、R05 默认全生命周期通用构造器（`/1`–`/999`）、免 C# 蓝图总编排（`build-project-dsl`）、瘦身 `SKILL.md`、旧图 PDF 提取与交付门禁、原生 CLI 与中国区 Data Portal 桥接 |
+| **`eplan-engineering` 工程技能包（已同步至 v2.7.0）** | **[SuperWater925/eplan-engineering-skill](https://github.com/SuperWater925/eplan-engineering-skill)**（`SuperWater925` & `Contributors`，详见 [skill/eplan-engineering/LICENSE](skill/eplan-engineering/LICENSE)） | MIT License | 提供高柜/CJK 通用排版、4 级模糊查号与宏健康检查（`resolve_parts.py`）、原生报表净化与视觉闭环防早停门禁、免 C# 蓝图总编排（`build-project-dsl`）、全生命周期通用构造器（`/1`–`/999`）及中国区 Data Portal 桥接 |
 | **本仓库优化与整合发布** | `chen888100-cmd` | MIT License | 在上游基础上完成连接复用/并发队列、Roslyn 沙箱加固、`UndoStep` 自动回滚、`BootstrapRun`/`LiveDispatch` 常驻加速、`.NET 8` ALC 卸载修复、紧凑 JSON 传输、多客户端一键安装与 6 步自检脚本整合 |
 
 - 仓库完整保留上游声明文件：[mcp/eplan-mcp/LICENSE](mcp/eplan-mcp/LICENSE)、[skill/eplan-engineering/LICENSE](skill/eplan-engineering/LICENSE) 与根目录 [LICENSE](LICENSE)。

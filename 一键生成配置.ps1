@@ -175,7 +175,7 @@ $dshYml = @"
 "@
 
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "  EPLAN-MCP-Skill v2027.2.0 配置已生成（未自动改写全局配置）" -ForegroundColor Cyan
+Write-Host "  EPLAN-MCP-Skill v2027.3.0 配置已生成（未自动改写全局配置）" -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host "发布包目录        : $root"
 Write-Host "MCP Python 路径   : $PythonExe (存在: $(Test-Path $PythonExe))"

@@ -1,6 +1,6 @@
 [mcp_servers.eplan]
-command = "D:\\Tools\\EPLAN-MCP-Skill-v2027.2.0\\mcp\\eplan-mcp\\python\\.venv\\Scripts\\python.exe"
-args = ["D:\\Tools\\EPLAN-MCP-Skill-v2027.2.0\\mcp\\eplan-mcp\\python\\mcp_server\\server.py"]
+command = "D:\\Tools\\EPLAN-MCP-Skill-v2027.3.0\\mcp\\eplan-mcp\\python\\.venv\\Scripts\\python.exe"
+args = ["D:\\Tools\\EPLAN-MCP-Skill-v2027.3.0\\mcp\\eplan-mcp\\python\\mcp_server\\server.py"]
 
 [mcp_servers.eplan.env]
 EPLAN_PLATFORM_ROOT = "C:\\Program Files\\EPLAN\\Platform"
